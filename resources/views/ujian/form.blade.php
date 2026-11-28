@@ -232,21 +232,33 @@
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="pilihKelas(true)">Pilih semua</button>
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="pilihKelas(false)">Kosongkan</button>
                         </div>
-                        <div class="row g-2">
-                            @foreach ($rombel as $k)
-                                <div class="col-6 col-md-4 col-xl-3 kolom-kelas">
-                                    <div class="form-check border rounded p-2 ps-4">
-                                        <input class="form-check-input kelas-cb" type="checkbox" name="rombongan_belajar_id[]"
-                                               value="{{ $k->id }}" id="kelas-{{ $k->id }}"
-                                               @checked(in_array($k->id, old('rombongan_belajar_id', $kelasTerpilih)))>
-                                        <label class="form-check-label small" for="kelas-{{ $k->id }}">
-                                            {{ $k->nama_rombel }}
-                                            <span class="d-block text-muted">{{ $k->jurusan->singkatan ?? $k->jurusan->nama_jurusan ?? '' }}</span>
-                                        </label>
-                                    </div>
+                        @foreach ($rombel->groupBy(fn ($k) => $k->tingkat ?: '-') as $tingkat => $daftarKelas)
+                            <div class="grup-tingkat mb-3" data-tingkat="{{ $tingkat }}">
+                                <div class="form-check mb-2 border-bottom pb-1">
+                                    <input class="form-check-input semua-tingkat" type="checkbox"
+                                           id="semua-tingkat-{{ $loop->index }}">
+                                    <label class="form-check-label fw-semibold small" for="semua-tingkat-{{ $loop->index }}">
+                                        Semua kelas {{ $tingkat === '-' ? 'tanpa tingkat' : 'tingkat '.$tingkat }}
+                                        <span class="text-muted fw-normal jumlah-tingkat"></span>
+                                    </label>
                                 </div>
-                            @endforeach
-                        </div>
+                                <div class="row g-2">
+                                    @foreach ($daftarKelas as $k)
+                                        <div class="col-6 col-md-4 col-xl-3 kolom-kelas">
+                                            <div class="form-check border rounded p-2 ps-4">
+                                                <input class="form-check-input kelas-cb" type="checkbox" name="rombongan_belajar_id[]"
+                                                       value="{{ $k->id }}" id="kelas-{{ $k->id }}"
+                                                       @checked(in_array($k->id, old('rombongan_belajar_id', $kelasTerpilih)))>
+                                                <label class="form-check-label small" for="kelas-{{ $k->id }}">
+                                                    {{ $k->nama_rombel }}
+                                                    <span class="d-block text-muted">{{ $k->jurusan->singkatan ?? $k->jurusan->nama_jurusan ?? '' }}</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
                         @error('rombongan_belajar_id')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
                         <div class="form-text mt-2" id="catatan-kelas-mapel"></div>
                         <div class="form-text mt-2">
@@ -311,19 +323,22 @@
                     </div>
 
                     <label class="form-label" for="maks_pelanggaran">Kunci lembar setelah</label>
-                    <select name="maks_pelanggaran" id="maks_pelanggaran" class="form-select">
-                        @foreach ([0 => 'Tidak pernah — hanya diperingatkan &amp; dicatat',
-                                   2 => '2 pelanggaran',
-                                   3 => '3 pelanggaran',
-                                   5 => '5 pelanggaran',
-                                   10 => '10 pelanggaran'] as $nilai => $label)
-                            <option value="{{ $nilai }}"
-                                @selected((int) old('maks_pelanggaran', $item->exists ? $item->maks_pelanggaran : 3) === $nilai)>
-                                {!! $label !!}
-                            </option>
+                    <div class="input-group has-validation">
+                        <input type="number" name="maks_pelanggaran" id="maks_pelanggaran"
+                               min="0" max="255" step="1" required
+                               value="{{ old('maks_pelanggaran', $item->exists ? $item->maks_pelanggaran : 3) }}"
+                               class="form-control @error('maks_pelanggaran') is-invalid @enderror">
+                        <span class="input-group-text">pelanggaran</span>
+                        @error('maks_pelanggaran')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="d-flex flex-wrap gap-1 mt-2">
+                        @foreach ([0 => 'Tidak pernah', 2 => '2', 3 => '3', 5 => '5', 10 => '10'] as $nilai => $label)
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 isi-pelanggaran"
+                                    data-nilai="{{ $nilai }}">{{ $label }}</button>
                         @endforeach
-                    </select>
+                    </div>
                     <div class="form-text">
+                        Isi angka bebas (0–255). <strong>0</strong> = tidak pernah dikunci, hanya diperingatkan &amp; dicatat.
                         Lembar yang terkunci hanya dapat dibuka pengawas lewat menu Monitoring Ujian.
                         Jawaban yang sudah tersimpan tidak hilang.
                     </div>
@@ -387,7 +402,43 @@
         document.querySelectorAll('.kelas-cb').forEach(cb => {
             if (!cb.closest('.kolom-kelas')?.classList.contains('d-none')) cb.checked = nilai;
         });
+        segarkanTingkat();
     }
+
+    // Centang "Semua kelas tingkat N": status induknya mengikuti kelas yang
+    // tampil di grup itu (penuh, sebagian, atau kosong); grup yang seluruh
+    // kelasnya tersembunyi karena tidak mengambil mapel paket ikut disembunyikan.
+    function segarkanTingkat() {
+        document.querySelectorAll('.grup-tingkat').forEach(grup => {
+            const tampil = [...grup.querySelectorAll('.kelas-cb')]
+                .filter(cb => !cb.closest('.kolom-kelas')?.classList.contains('d-none'));
+            const tercentang = tampil.filter(cb => cb.checked).length;
+            const induk = grup.querySelector('.semua-tingkat');
+            const jumlah = grup.querySelector('.jumlah-tingkat');
+            grup.classList.toggle('d-none', tampil.length === 0);
+            if (induk) {
+                induk.checked = tampil.length > 0 && tercentang === tampil.length;
+                induk.indeterminate = tercentang > 0 && tercentang < tampil.length;
+            }
+            if (jumlah) jumlah.textContent = '(' + tercentang + '/' + tampil.length + ' kelas)';
+        });
+    }
+
+    document.querySelectorAll('.semua-tingkat').forEach(induk => {
+        induk.addEventListener('change', () => {
+            induk.closest('.grup-tingkat').querySelectorAll('.kelas-cb').forEach(cb => {
+                if (!cb.closest('.kolom-kelas')?.classList.contains('d-none')) cb.checked = induk.checked;
+            });
+            segarkanTingkat();
+        });
+    });
+    document.querySelectorAll('.kelas-cb').forEach(cb => cb.addEventListener('change', segarkanTingkat));
+
+    // Tombol cepat isian ambang pelanggaran.
+    document.querySelectorAll('.isi-pelanggaran').forEach(b => b.addEventListener('click', () => {
+        const input = document.getElementById('maks_pelanggaran');
+        if (input) input.value = b.dataset.nilai;
+    }));
 
     // Tombol "Preview soal" mengikuti paket yang sedang dipilih.
     (function () {
@@ -426,6 +477,7 @@
                 if (!cocok && cb.checked) cb.checked = false;
                 if (!cocok) tersembunyi++;
             });
+            segarkanTingkat();
 
             if (catatan) {
                 catatan.classList.remove('text-warning-emphasis');
