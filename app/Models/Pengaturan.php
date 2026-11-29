@@ -16,6 +16,14 @@ class Pengaturan extends Model
 
     public const JENJANG = 'jenjang';
 
+    /**
+     * Alamat aplikasi ujian yang dibagikan portal kepada aplikasi siswa, mis.
+     * "https://172.16.100.20/ujian-msja". Dibaca portal langsung dari tabel
+     * ini; kosong berarti portal memakai UJIAN_URL di .env-nya atau mencari
+     * sendiri di host yang sama.
+     */
+    public const ALAMAT_APLIKASI_SISWA = 'alamat_aplikasi_siswa';
+
     protected $fillable = ['kunci', 'nilai'];
 
     public static function ambil(string $kunci, ?string $bawaan = null): ?string

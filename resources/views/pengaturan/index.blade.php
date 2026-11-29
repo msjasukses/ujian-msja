@@ -47,6 +47,48 @@
                 </div>
             </div>
         </form>
+
+        <form method="POST" action="{{ route('pengaturan.alamat-aplikasi') }}" class="mt-3">
+            @csrf @method('PUT')
+
+            <div class="card">
+                <div class="card-header"><i class="bi bi-phone me-1"></i>Alamat Aplikasi Ujian untuk Aplikasi Siswa</div>
+                <div class="card-body">
+                    <label for="alamat_aplikasi" class="form-label">Alamat lengkap aplikasi ujian ini</label>
+                    <div class="input-group has-validation">
+                        <input type="text" name="alamat_aplikasi" id="alamat_aplikasi"
+                               class="form-control font-monospace @error('alamat_aplikasi') is-invalid @enderror"
+                               value="{{ old('alamat_aplikasi', $alamatAplikasi) }}"
+                               placeholder="{{ $alamatHalamanIni }}" inputmode="url" autocomplete="off">
+                        <button type="button" class="btn btn-outline-secondary"
+                                onclick="document.getElementById('alamat_aplikasi').value = @js($alamatHalamanIni)">
+                            Pakai alamat halaman ini
+                        </button>
+                        @error('alamat_aplikasi')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="form-text mt-2">
+                        Portal membagikan alamat ini ke aplikasi ponsel siswa, jadi harus alamat yang bisa dibuka
+                        <strong>dari ponsel siswa</strong>, lengkap dengan <code>http://</code> atau <code>https://</code>
+                        dan subfoldernya. Contoh untuk server lokal: <code>https://172.16.100.20/ujian-msja</code>.
+                    </div>
+
+                    <div class="small text-muted mt-2">
+                        <i class="bi bi-info-circle me-1"></i>
+                        @if (filled($alamatAplikasi))
+                            Sedang dipakai: <strong class="font-monospace">{{ $alamatAplikasi }}</strong>.
+                        @else
+                            Belum diisi — portal memakai <code>UJIAN_URL</code> di .env-nya, atau mencari aplikasi ujian
+                            sendiri di server yang sama.
+                        @endif
+                        Kosongkan lalu simpan untuk kembali ke cara itu. Aplikasi siswa memakai alamat baru saat dibuka berikutnya.
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <button class="btn btn-primary"><i class="bi bi-save me-1"></i>Simpan Alamat</button>
+                </div>
+            </div>
+        </form>
     </div>
 
     <div class="col-lg-5">

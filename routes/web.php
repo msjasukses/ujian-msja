@@ -187,6 +187,7 @@ Route::middleware('pengelola')->group(function () {
 
         Route::get('pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
         Route::put('pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
+        Route::put('pengaturan/alamat-aplikasi', [PengaturanController::class, 'alamatAplikasi'])->name('pengaturan.alamat-aplikasi');
 
         // Kinerja & cache — dibatasi lagi ke peran admin di controllernya.
         Route::get('kinerja', [KinerjaController::class, 'index'])->name('kinerja.index');
