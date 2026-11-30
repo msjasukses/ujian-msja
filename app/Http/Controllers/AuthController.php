@@ -8,6 +8,7 @@ use App\Support\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class AuthController extends Controller
 {
-    /** Batas percobaan per IP sebelum diblokir sementara. */
+    /** Batas percobaan per username+IP sebelum diblokir sementara. */
     protected const MAKS_PERCOBAAN = 10;
 
     protected const JEDA_DETIK = 600;
@@ -65,7 +66,8 @@ class AuthController extends Controller
             ? [$data['peran']]
             : $this->kandidatPeran($data['username']);
 
-        $kunciRate = 'login:'.$request->ip();
+        // Per username + IP: satu IP Wi-Fi sekolah dipakai ratusan siswa.
+        $kunciRate = 'login:'.Str::lower($data['username']).'|'.$request->ip();
         if (RateLimiter::tooManyAttempts($kunciRate, self::MAKS_PERCOBAAN)) {
             $detik = RateLimiter::availableIn($kunciRate);
             throw ValidationException::withMessages([

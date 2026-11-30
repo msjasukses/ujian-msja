@@ -24,7 +24,7 @@ use Illuminate\Support\Str;
  */
 class AuthSiswaController extends Controller
 {
-    /** Batas percobaan per IP sebelum diblokir sementara; sama dengan web. */
+    /** Batas percobaan per NISN+IP sebelum diblokir sementara; sama dengan web. */
     protected const MAKS_PERCOBAAN = 10;
 
     protected const JEDA_DETIK = 600;
@@ -40,7 +40,9 @@ class AuthSiswaController extends Controller
             'password' => 'Kata sandi',
         ]);
 
-        $kunciRate = 'login-api:'.$request->ip();
+        // Per NISN + IP: salah sandi satu siswa tidak ikut memblokir seluruh
+        // siswa lain yang berbagi IP Wi-Fi sekolah yang sama.
+        $kunciRate = 'login-api:'.Str::lower($data['nisn']).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($kunciRate, self::MAKS_PERCOBAAN)) {
             return response()->json([

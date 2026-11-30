@@ -35,7 +35,7 @@ Route::get('/', fn () => redirect()->route('login'));
 // Autentikasi
 // ---------------------------------------------------------------------------
 Route::get('login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('login', [AuthController::class, 'login'])->middleware('throttle:20,1');
+Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
 // Logo sekolah dari aplikasi Data Center, dilayani aplikasi ini supaya kop

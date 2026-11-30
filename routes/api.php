@@ -28,7 +28,7 @@ Route::get('/ping', fn () => [
 Route::prefix('v1')->group(function () {
 
     // ---- Masuk (tanpa token) ----
-    Route::post('auth/login', [AuthSiswaController::class, 'login'])->middleware('throttle:20,1');
+    Route::post('auth/login', [AuthSiswaController::class, 'login'])->middleware('throttle:login');
 
     // ---- Butuh token peserta ----
     Route::middleware('siswa.api')->group(function () {
