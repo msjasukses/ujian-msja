@@ -119,8 +119,14 @@ final class ApiSiswa
             // Keputusannya tetap diperiksa ulang server saat tombol ditekan.
             'boleh_kumpul' => $peserta->bolehKumpulkan(),
             'detik_tunggu_kumpul' => $peserta->detikMenungguKumpul(),
-            'nilai' => $peserta->nilai === null ? null : (float) $peserta->nilai,
-            'lulus' => $peserta->lulus,
+            // Guru yang mematikan "Tampilkan nilai & pembahasan ke siswa"
+            // berarti nilainya tidak boleh sampai ke ponsel sama sekali —
+            // bukan sekadar disembunyikan tampilan aplikasi. APK lama yang
+            // tidak mengenal setelan ini pun tidak bisa menampilkan apa
+            // yang tidak pernah dikirim.
+            'nilai' => (! $ujian->tampilkan_hasil || $peserta->nilai === null) ? null : (float) $peserta->nilai,
+            'lulus' => $ujian->tampilkan_hasil ? $peserta->lulus : null,
+            'nilai_disembunyikan' => ! $ujian->tampilkan_hasil,
             'selesai' => $peserta->status === UjianPeserta::SELESAI,
         ];
     }

@@ -269,6 +269,19 @@ class UjianSiswaApiController extends Controller
         // jendela waktu ujian sudah lewat, agar tidak bocor ke peserta lain.
         $bolehPembahasan = $peserta->ujian->tampilkan_hasil && $peserta->ujian->sudah_lewat;
 
+        // Nilai disembunyikan guru: yang dikirim hanya bukti lembarnya sudah
+        // terkumpul. Rekap benar/salah, skor, dan benar-salah per butir ikut
+        // ditahan — dari situ nilainya bisa dihitung sendiri.
+        if (! $peserta->ujian->tampilkan_hasil) {
+            return response()->json(ApiSiswa::ujianRingkas($peserta) + [
+                'waktu_mulai' => $peserta->waktu_mulai?->toIso8601String(),
+                'waktu_selesai' => $peserta->waktu_selesai?->toIso8601String(),
+                'jumlah_butir' => $peserta->jawaban()->count(),
+                'boleh_lihat_pembahasan' => false,
+                'butir' => [],
+            ]);
+        }
+
         return response()->json(ApiSiswa::ujianRingkas($peserta) + [
             'skor_objektif' => (float) $peserta->skor_objektif,
             'skor_essay' => (float) $peserta->skor_essay,
