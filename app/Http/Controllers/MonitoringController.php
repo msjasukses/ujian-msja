@@ -362,6 +362,35 @@ class MonitoringController extends Controller
         return $data;
     }
 
+    /** Izinkan ulang satu peserta yang sudah selesai tanpa mereset jawabannya. */
+    public function izinkanUlang(Request $r, Ujian $ujian, UjianPeserta $peserta)
+    {
+        abort_unless($peserta->ujian_id === $ujian->id, 404);
+
+        $data = $r->validate([
+            'menit' => 'nullable|integer|min:0|max:120',
+            'alasan' => 'nullable|string|max:150',
+        ], [], ['menit' => 'Tambahan menit', 'alasan' => 'Alasan']);
+
+        if ($ujian->status !== Ujian::AKTIF) {
+            return back()->with('error', 'Ujian harus berstatus aktif untuk mengizinkan peserta mengerjakan ulang.');
+        }
+
+        if ($peserta->status !== UjianPeserta::SELESAI) {
+            return back()->with('error', 'Hanya peserta yang sudah selesai yang bisa diizinkan ulang.');
+        }
+
+        $nama = $peserta->siswa->nama_siswa ?? 'Peserta';
+        $hasil = $this->pengerjaan->izinkanUlang([$peserta], (int) ($data['menit'] ?? 0), Pengguna::nama(), $data['alasan'] ?? null);
+
+        if ($hasil['dibuka'] === 0) {
+            return back()->with('error', "{$nama} tidak dibuka karena waktunya sudah habis — beri tambahan menit lalu ulangi.");
+        }
+
+        return back()->with('success', "{$nama} diizinkan melanjutkan ujian. "
+            .'Jawaban sebelumnya tetap tersimpan; nilai dihitung ulang saat dikumpulkan lagi.');
+    }
+
     /**
      * Izinkan ulang seluruh peserta yang sudah selesai melanjutkan ujian
      * TANPA mereset jawaban — misalnya yang terlanjur menekan "Selesai" atau

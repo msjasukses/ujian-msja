@@ -284,6 +284,12 @@
                                             </button>
                                         </form>
                                     @endif
+                                    @if ($p->status === UjianPeserta::SELESAI)
+                                        <button type="button" class="btn btn-sm btn-outline-success" title="Izinkan ulang (jawaban tetap)"
+                                                data-izinkan-ulang="{{ $p->id }}" data-nama="{{ $p->siswa->nama_siswa ?? 'siswa ini' }}">
+                                            <i class="bi bi-arrow-repeat"></i>
+                                        </button>
+                                    @endif
                                     @if (in_array($p->status, [UjianPeserta::MULAI, UjianPeserta::SELESAI]))
                                         <form method="POST" action="{{ route('monitoring.reset', [$ujian, $p]) }}" class="d-inline"
                                               data-konfirmasi="Reset pengerjaan {{ $p->siswa->nama_siswa ?? 'siswa ini' }}? Seluruh jawabannya dihapus dan peserta mengulang ujian dari awal.">
@@ -385,6 +391,40 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
                 <button class="btn btn-success"><i class="bi bi-arrow-repeat me-1"></i>Izinkan Ulang ({{ $ringkasan['selesai'] }})</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Izinkan ulang satu siswa; alamat dan namanya diisi saat tombol di barisnya ditekan. --}}
+<div class="modal fade" id="modalIzinkanUlangPeserta" tabindex="-1" aria-labelledby="judulIzinkanUlangPeserta" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="#" class="modal-content" id="formIzinkanUlangPeserta">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title" id="judulIzinkanUlangPeserta"><i class="bi bi-arrow-repeat me-1"></i>Izinkan Ulang Siswa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Buka kembali lembar <strong id="namaIzinkanUlang">—</strong>.
+                    <span class="small text-muted d-block">
+                        Jawaban tidak dihapus — siswa melanjutkan dari jawaban terakhirnya. Sisa waktu mengikuti jam mulai semula;
+                        bila waktunya sudah habis, isi tambahan menit.
+                    </span>
+                </p>
+                <div class="mb-3">
+                    <label class="form-label" for="izinUlangPesertaMenit">Tambahan menit <span class="text-muted small">(opsional)</span></label>
+                    <input type="number" class="form-control" id="izinUlangPesertaMenit" name="menit" min="0" max="120" value="0">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label" for="izinUlangPesertaAlasan">Alasan <span class="text-muted small">(opsional)</span></label>
+                    <input type="text" class="form-control" id="izinUlangPesertaAlasan" name="alasan" maxlength="150" placeholder="mis. terlanjur menekan Selesai">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-success"><i class="bi bi-arrow-repeat me-1"></i>Izinkan Ulang</button>
             </div>
         </form>
     </div>
@@ -590,6 +630,12 @@
                 `Kumpulkan paksa lembar jawaban ${nama}?`));
         }
 
+        if (p.status === 'selesai') {
+            tombol.push(`<button type="button" class="btn btn-sm btn-outline-success" title="Izinkan ulang (jawaban tetap)"
+                data-izinkan-ulang="${p.id}" data-nama="${aman(nama)}">
+                <i class="bi bi-arrow-repeat"></i></button>`);
+        }
+
         if (p.status === 'mulai' || p.status === 'selesai') {
             tombol.push(tombolAksi(polaReset, p, 'btn-outline-warning', 'bi-arrow-counterclockwise',
                 'Reset pengerjaan',
@@ -641,6 +687,22 @@
 
         form.querySelector('[name=alasan]').value = '';
         modalTambahWaktu.show();
+    });
+
+    /* Tombol izinkan ulang per siswa — jawaban tidak dihapus. */
+    const polaIzinkanUlang = @json(route('monitoring.izinkan-ulang', [$ujian, '__PESERTA__']));
+    const modalIzinkanUlang = new bootstrap.Modal(document.getElementById('modalIzinkanUlangPeserta'));
+
+    document.addEventListener('click', function (e) {
+        const tombol = e.target.closest('[data-izinkan-ulang]');
+        if (! tombol) return;
+
+        const form = document.getElementById('formIzinkanUlangPeserta');
+        form.action = polaIzinkanUlang.replace('__PESERTA__', tombol.dataset.izinkanUlang);
+        document.getElementById('namaIzinkanUlang').textContent = tombol.dataset.nama;
+        form.querySelector('[name=menit]').value = 0;
+        form.querySelector('[name=alasan]').value = '';
+        modalIzinkanUlang.show();
     });
 
     setInterval(segarkan, 15000);
