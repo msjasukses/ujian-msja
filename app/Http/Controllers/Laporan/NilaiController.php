@@ -11,7 +11,6 @@ use App\Models\UjianJawaban;
 use App\Models\UjianPeserta;
 use App\Services\PenilaianService;
 use App\Support\ExcelExport;
-use App\Support\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -28,7 +27,7 @@ class NilaiController extends Controller
     public function index(Request $r)
     {
         $items = Ujian::query()
-            ->when(Pengguna::guruId(), fn ($q, $g) => $q->where('guru_id', $g))
+            ->bisaDilihatLaporan()
             ->with(['mataPelajaran'])
             ->withCount([
                 'peserta',

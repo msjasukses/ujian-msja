@@ -8,7 +8,6 @@ use App\Models\Ujian;
 use App\Models\UjianPeserta;
 use App\Services\StatistikUjianService;
 use App\Support\ExcelExport;
-use App\Support\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -20,7 +19,7 @@ class StatistikController extends Controller
     public function index(Request $r)
     {
         $items = Ujian::query()
-            ->when(Pengguna::guruId(), fn ($q, $g) => $q->where('guru_id', $g))
+            ->bisaDilihatLaporan()
             ->with('mataPelajaran')
             ->withCount(['peserta as selesai_count' => fn ($q) => $q->where('status', UjianPeserta::SELESAI)])
             ->withAvg(['peserta as rata_nilai' => fn ($q) => $q->where('status', UjianPeserta::SELESAI)], 'nilai')

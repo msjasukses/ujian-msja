@@ -5,6 +5,8 @@
 @section('content')
 @php use App\Models\UjianPeserta; use App\Support\Referensi; @endphp
 
+@include('laporan.partials.hanya-lihat')
+
 <div class="row g-3 mb-3">
     <div class="col-6 col-lg-2"><x-stat label="Selesai" :value="$ringkasan['jumlah']" icon="bi-check2-all" /></div>
     <div class="col-6 col-lg-2"><x-stat label="Rata-rata" :value="$ringkasan['rata_rata']" icon="bi-calculator" warna="info" /></div>
@@ -14,7 +16,7 @@
     <div class="col-6 col-lg-2"><x-stat label="Belum tuntas" :value="$ringkasan['belum_tuntas']" icon="bi-exclamation-circle" warna="warning" /></div>
 </div>
 
-@if ($ringkasan['menunggu_koreksi'] > 0)
+@if ($ringkasan['menunggu_koreksi'] > 0 && $ujian->milik_saya)
     <div class="alert alert-warning py-2 small">
         <i class="bi bi-hourglass-split me-1"></i>
         <strong>{{ $ringkasan['menunggu_koreksi'] }} lembar</strong> masih punya butir essay yang belum dinilai —
@@ -26,11 +28,13 @@
     <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
         <span>Nilai Peserta</span>
         <div class="d-flex flex-wrap gap-2">
-            <form method="POST" action="{{ route('laporan.nilai.koreksi-ulang', $ujian) }}"
-                  data-konfirmasi="Koreksi ulang seluruh lembar jawaban objektif? Gunakan ini setelah kunci jawaban diperbaiki.">
-                @csrf
-                <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-repeat me-1"></i>Koreksi Ulang</button>
-            </form>
+            @if ($ujian->milik_saya)
+                <form method="POST" action="{{ route('laporan.nilai.koreksi-ulang', $ujian) }}"
+                      data-konfirmasi="Koreksi ulang seluruh lembar jawaban objektif? Gunakan ini setelah kunci jawaban diperbaiki.">
+                    @csrf
+                    <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-repeat me-1"></i>Koreksi Ulang</button>
+                </form>
+            @endif
             <a href="{{ route('laporan.nilai.export', array_merge([$ujian], request()->query())) }}" class="btn btn-sm btn-outline-success">
                 <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
             </a>
@@ -105,8 +109,9 @@
                         <td class="text-end">
                             @if ($selesai)
                                 <a href="{{ route('laporan.nilai.detail', [$ujian, $p]) }}"
-                                   class="btn btn-sm btn-outline-primary" title="Lihat lembar jawaban &amp; nilai essay">
-                                    <i class="bi bi-pencil-square"></i>
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="{{ $ujian->milik_saya ? 'Lihat lembar jawaban & nilai essay' : 'Lihat lembar jawaban' }}">
+                                    <i class="bi {{ $ujian->milik_saya ? 'bi-pencil-square' : 'bi-eye' }}"></i>
                                 </a>
                             @endif
                         </td>

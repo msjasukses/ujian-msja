@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\MilikGuru;
+use App\Support\Pengguna;
+use App\Support\Referensi;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
@@ -82,6 +85,70 @@ class Ujian extends Model
         'wajib_exambro' => 'boolean',
         'is_remidial' => 'boolean',
     ];
+
+    /**
+     * Ujian yang laporannya boleh dibaca pengguna yang sedang masuk.
+     *
+     * Admin: semuanya. Guru: ujian buatannya sendiri, ditambah ujian guru
+     * lain yang mata pelajarannya juga ia ampu, tingkat kelasnya juga ia
+     * ajar, dan — di jenjang berjurusan — jurusannya juga ia ajar. Tingkat &
+     * jurusan dibaca dari paket soal ujian; bila paketnya belum mencatat
+     * tingkat, dipakai kelas peserta ujiannya.
+     *
+     * Hanya membaca: menilai essay, koreksi ulang, dan tindak lanjut tetap
+     * hak pembuat ujian (lihat resolveRouteBinding dan milik_saya).
+     */
+    public function scopeBisaDilihatLaporan(Builder $q): Builder
+    {
+        $guruId = Pengguna::guruId();
+
+        if (! $guruId) {
+            return $q;
+        }
+
+        $c = Referensi::cakupanGuru($guruId);
+        $berbagi = $c['mapel'] !== [] && ($c['tingkat'] !== [] || $c['rombel'] !== []);
+
+        return $q->where(fn ($w) => $w
+            ->where($this->qualifyColumn('guru_id'), $guruId)
+            ->when($berbagi, fn ($w) => $w->orWhere(fn ($seMapel) => $seMapel
+                ->whereIn($this->qualifyColumn('mata_pelajaran_id'), $c['mapel'])
+                ->where(fn ($t) => $t
+                    // Tingkat (dan jurusan) tercatat di paket soalnya.
+                    ->whereHas('paketSoal', fn ($p) => $p
+                        ->whereIn('tingkat_kelas_id', $c['tingkat'])
+                        ->when(Referensi::pakaiJurusan(), fn ($j) => $j->where(fn ($x) => $x
+                            ->whereIn('jurusan_id', $c['jurusan'])
+                            ->orWhereNull('jurusan_id'))))
+                    // Paket belum mencatat tingkat: lihat kelas pesertanya.
+                    ->orWhere(fn ($k) => $k
+                        ->whereDoesntHave('paketSoal', fn ($p) => $p->whereNotNull('tingkat_kelas_id'))
+                        ->whereHas('peserta', fn ($p) => $p->whereIn('rombongan_belajar_id', $c['rombel'])))))));
+    }
+
+    /**
+     * Pada halaman laporan yang hanya membaca (GET), ujian guru se-mapel,
+     * se-tingkat, se-jurusan ikut terbuka. Selain itu — termasuk aksi POST/
+     * DELETE di menu laporan — tetap hanya milik sendiri (trait MilikGuru).
+     */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        $request = request();
+
+        $query = $request->routeIs('laporan.*') && $request->isMethodSafe()
+            ? $this->newQuery()->bisaDilihatLaporan()
+            : $this->newQuery()->milikPengguna();
+
+        return $this->resolveRouteBindingQuery($query, $value, $field)->first();
+    }
+
+    /** Apakah ujian ini buatan pengguna yang sedang masuk (admin: selalu ya). */
+    public function getMilikSayaAttribute(): bool
+    {
+        $guruId = Pengguna::guruId();
+
+        return ! $guruId || (int) $this->guru_id === $guruId;
+    }
 
     public function paketSoal()
     {

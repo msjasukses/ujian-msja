@@ -8,7 +8,6 @@ use App\Models\Ujian;
 use App\Models\UjianPeserta;
 use App\Services\AnalisisButirService;
 use App\Support\ExcelExport;
-use App\Support\Pengguna;
 use App\Support\TeksSoal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -21,7 +20,7 @@ class AnalisisButirController extends Controller
     public function index(Request $r)
     {
         $items = Ujian::query()
-            ->when(Pengguna::guruId(), fn ($q, $g) => $q->where('guru_id', $g))
+            ->bisaDilihatLaporan()
             ->with(['mataPelajaran', 'paketSoal'])
             ->withCount(['peserta as selesai_count' => fn ($q) => $q->where('status', UjianPeserta::SELESAI)])
             ->when($r->q, fn ($q, $v) => $q->where('nama_ujian', 'like', "%{$v}%"))

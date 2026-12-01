@@ -4,7 +4,13 @@
 
     $ujian, $daftar, $bentuk, $jenis, $routeDasar
 --}}
-@php $labelJenis = ucfirst($jenis); @endphp
+@php
+    $labelJenis = ucfirst($jenis);
+    // Guru se-mapel yang bukan pembuat ujian hanya membaca daftar & rencana.
+    $bisaUbah = $ujian->milik_saya;
+@endphp
+
+@include('laporan.partials.hanya-lihat')
 
 @include('laporan.partials.filter-kelas', compact('ujian'))
 
@@ -38,16 +44,21 @@
 @else
 
 {{-- ---------- Langkah 1: rencanakan tindak lanjut ---------- --}}
+@if ($bisaUbah)
 <form method="POST" action="{{ route($routeDasar.'.simpan', $ujian) }}" class="mb-3">
     @csrf
+@else
+<div class="mb-3">
+@endif
     <div class="card">
         <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
-            <span>Rencanakan {{ $labelJenis }}</span>
+            <span>{{ $bisaUbah ? 'Rencanakan' : 'Daftar' }} {{ $labelJenis }}</span>
             <a href="{{ route($routeDasar.'.export', [$ujian] + request()->only('rombongan_belajar_id')) }}" class="btn btn-sm btn-outline-success">
                 <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
             </a>
         </div>
 
+        @if ($bisaUbah)
         <div class="card-body border-bottom bg-light-subtle">
             <div class="row g-2 align-items-end">
                 <div class="col-md-4">
@@ -70,12 +81,15 @@
                 </div>
             </div>
         </div>
+        @endif
 
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th style="width:2.5rem"><input type="checkbox" class="form-check-input" id="pilihSemua" checked></th>
+                        @if ($bisaUbah)
+                            <th style="width:2.5rem"><input type="checkbox" class="form-check-input" id="pilihSemua" checked></th>
+                        @endif
                         <th style="width:3rem">#</th>
                         <th>NISN</th>
                         <th>Nama Siswa</th>
@@ -88,7 +102,9 @@
                 <tbody>
                     @foreach ($daftar as $i => $d)
                         <tr>
-                            <td><input type="checkbox" name="pilih[]" value="{{ $d->siswa_id }}" class="form-check-input pilih-siswa" checked></td>
+                            @if ($bisaUbah)
+                                <td><input type="checkbox" name="pilih[]" value="{{ $d->siswa_id }}" class="form-check-input pilih-siswa" checked></td>
+                            @endif
                             <td class="text-muted small">{{ $i + 1 }}</td>
                             <td class="small">{{ $d->nisn }}</td>
                             <td>{{ $d->nama }}</td>
@@ -111,18 +127,60 @@
             </table>
         </div>
 
-        <div class="card-body border-top">
-            <button class="btn btn-primary">
-                <i class="bi bi-save me-1"></i>Simpan Rencana untuk Siswa Terpilih
-            </button>
-        </div>
+        @if ($bisaUbah)
+            <div class="card-body border-top">
+                <button class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>Simpan Rencana untuk Siswa Terpilih
+                </button>
+            </div>
+        @endif
     </div>
+@if ($bisaUbah)
 </form>
+@else
+</div>
+@endif
 
 {{-- ---------- Langkah 2: catat nilai akhir ---------- --}}
 @php $sudahAdaRencana = $daftar->filter(fn ($d) => $d->rencana); @endphp
 
-@if ($sudahAdaRencana->isNotEmpty())
+@if ($sudahAdaRencana->isNotEmpty() && ! $bisaUbah)
+    <div class="card">
+        <div class="card-header">Hasil {{ $labelJenis }}</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:3rem">#</th>
+                        <th>Nama Siswa</th>
+                        <th>Bentuk</th>
+                        <th>Tanggal</th>
+                        <th class="text-center">Nilai Awal</th>
+                        <th class="text-center">Nilai Akhir</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($sudahAdaRencana->values() as $i => $d)
+                        <tr>
+                            <td class="text-muted small">{{ $i + 1 }}</td>
+                            <td>{{ $d->nama }} <span class="small text-muted d-block">{{ $d->kelas }}</span></td>
+                            <td class="small">{{ $d->rencana->bentuk_label }}</td>
+                            <td class="small">{{ $d->rencana->tanggal?->format('d/m/Y') ?? '-' }}</td>
+                            <td class="text-center">{{ (float) $d->rencana->nilai_awal }}</td>
+                            <td class="text-center">{{ $d->rencana->nilai_akhir !== null ? (float) $d->rencana->nilai_akhir : '—' }}</td>
+                            <td class="text-center">
+                                <span class="badge {{ $d->rencana->status === 'selesai' ? 'text-bg-success' : 'badge-soft' }}">
+                                    {{ ucfirst($d->rencana->status) }}
+                                </span>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+@elseif ($sudahAdaRencana->isNotEmpty())
     <form method="POST" action="{{ route($routeDasar.'.nilai-akhir', $ujian) }}">
         @csrf
         <div class="card">

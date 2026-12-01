@@ -16,10 +16,19 @@
                                         icon="bi-list-check" warna="secondary" /></div>
 </div>
 
+@include('laporan.partials.hanya-lihat')
+
+@php $bisaUbah = $ujian->milik_saya; @endphp
+
+{{-- Guru se-mapel yang bukan pembuat ujian hanya membaca: tanpa form. --}}
+@if ($bisaUbah)
 <form method="POST" action="{{ route('laporan.nilai.essay', [$ujian, $peserta]) }}">
     @csrf
+@else
+<div>
+@endif
 
-    @php $adaEssay = $jawaban->contains(fn ($j) => $j->soal?->jenis === Soal::ESSAY); @endphp
+    @php $adaEssay = $bisaUbah && $jawaban->contains(fn ($j) => $j->soal?->jenis === Soal::ESSAY); @endphp
 
     @if ($adaEssay)
         <div class="alert alert-info py-2 small d-flex justify-content-between align-items-center">
@@ -82,12 +91,14 @@
                                     </div>
                                 @endif
                             </div>
-                            <div class="mt-3">
-                                <label class="form-label">Skor butir ini (maks {{ $maks }})</label>
-                                <input type="number" step="0.5" min="0" max="{{ $maks }}"
-                                       name="skor[{{ $j->id }}]" value="{{ (float) $j->skor }}"
-                                       class="form-control">
-                            </div>
+                            @if ($bisaUbah)
+                                <div class="mt-3">
+                                    <label class="form-label">Skor butir ini (maks {{ $maks }})</label>
+                                    <input type="number" step="0.5" min="0" max="{{ $maks }}"
+                                           name="skor[{{ $j->id }}]" value="{{ (float) $j->skor }}"
+                                           class="form-control">
+                                </div>
+                            @endif
                         </div>
                     </div>
                 @else
@@ -151,7 +162,11 @@
     @if ($adaEssay)
         <button class="btn btn-primary mb-3"><i class="bi bi-save me-1"></i>Simpan Penilaian Essay</button>
     @endif
+@if ($bisaUbah)
 </form>
+@else
+</div>
+@endif
 
 <a href="{{ route('laporan.nilai.show', $ujian) }}" class="btn btn-outline-secondary">
     <i class="bi bi-arrow-left me-1"></i>Kembali ke daftar nilai

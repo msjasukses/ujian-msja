@@ -8,7 +8,6 @@ use App\Models\TindakLanjut;
 use App\Models\Ujian;
 use App\Models\UjianPeserta;
 use App\Support\ExcelExport;
-use App\Support\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -38,7 +37,7 @@ abstract class TindakLanjutController extends Controller
     public function index(Request $r)
     {
         $items = Ujian::query()
-            ->when(Pengguna::guruId(), fn ($q, $g) => $q->where('guru_id', $g))
+            ->bisaDilihatLaporan()
             ->with('mataPelajaran')
             ->withCount(['peserta as selesai_count' => fn ($q) => $q->where('status', UjianPeserta::SELESAI)])
             ->when($r->q, fn ($q, $v) => $q->where('nama_ujian', 'like', "%{$v}%"))

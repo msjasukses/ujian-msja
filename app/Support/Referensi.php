@@ -147,6 +147,53 @@ class Referensi
         return $ids ?: $guru->mapelIds();
     }
 
+    /**
+     * Cakupan mengajar seorang guru, untuk membuka laporan ujian guru lain
+     * yang se-mapel, se-tingkat, dan (di jenjang berjurusan) se-jurusan.
+     *
+     * Berbeda dengan mapel(), tingkat(), dan jurusan(), di sini tidak ada
+     * cadangan "kembalikan semua" bila penugasan di Data Center kosong:
+     * laporan berisi nilai siswa, jadi tanpa penugasan yang jelas guru hanya
+     * melihat ujiannya sendiri.
+     *
+     * - mapel   : id mapel yang diampu
+     * - tingkat : id tingkat kelas (tabel tingkat_kelas) dari rombel yang diajar
+     * - jurusan : id jurusan dari rombel yang diajar
+     * - rombel  : id seluruh rombel tahun aktif yang setingkat (dan sejurusan)
+     *             dengan rombel yang diajar — dipakai bila paket soal ujiannya
+     *             belum mencatat tingkat kelas
+     *
+     * @return array{mapel: array<int,int>, tingkat: array<int,int>, jurusan: array<int,int>, rombel: array<int,int>}
+     */
+    public static function cakupanGuru(int $guruId): array
+    {
+        return static::ingat('cakupan-guru:'.$guruId, function () use ($guruId) {
+            $rombelGuru = static::rombel($guruId);
+
+            $nomorTingkat = $rombelGuru->pluck('tingkat')
+                ->filter(fn ($t) => filled($t))->map(fn ($t) => (int) $t)->unique()->values()->all();
+
+            $jurusan = $rombelGuru->pluck('jurusan_id')
+                ->filter()->map(fn ($id) => (int) $id)->unique()->values()->all();
+
+            $tingkat = $nomorTingkat === [] ? [] : TingkatKelas::whereIn('nomor', $nomorTingkat)
+                ->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+            $rombel = static::rombel()
+                ->filter(fn ($r) => in_array((int) $r->tingkat, $nomorTingkat, true))
+                ->when(static::pakaiJurusan(), fn ($c) => $c->filter(
+                    fn ($r) => ! $r->jurusan_id || in_array((int) $r->jurusan_id, $jurusan, true)))
+                ->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+
+            return [
+                'mapel' => static::mapelGuru($guruId),
+                'tingkat' => $tingkat,
+                'jurusan' => $jurusan,
+                'rombel' => $rombel,
+            ];
+        });
+    }
+
     /** @return array<string, string> */
     public static function daftarJenjang(): array
     {

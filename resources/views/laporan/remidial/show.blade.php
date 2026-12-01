@@ -6,7 +6,7 @@
 
 @include('laporan.partials.tindak-lanjut', compact('ujian', 'daftar', 'bentuk', 'jenis', 'routeDasar'))
 
-@if ($daftar->isNotEmpty())
+@if ($daftar->isNotEmpty() && $ujian->milik_saya)
     <div class="card mt-3 border-primary-subtle">
         <div class="card-header"><i class="bi bi-calendar-plus me-1"></i>Buat Jadwal Ujian Remidial</div>
         <form method="POST" action="{{ route('laporan.remidial.buat-ujian', $ujian) }}" class="card-body">
