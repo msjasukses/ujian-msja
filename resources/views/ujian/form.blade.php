@@ -287,11 +287,13 @@
                     </div>
 
                     <div class="form-check mb-2">
+                        <input type="hidden" name="acak_soal" value="0">
                         <input class="form-check-input" type="checkbox" name="acak_soal" value="1" id="acak_soal"
                                @checked(old('acak_soal', $item->acak_soal))>
                         <label class="form-check-label" for="acak_soal">Acak urutan soal tiap siswa</label>
                     </div>
                     <div class="form-check mb-2">
+                        <input type="hidden" name="acak_opsi" value="0">
                         <input class="form-check-input" type="checkbox" name="acak_opsi" value="1" id="acak_opsi"
                                @checked(old('acak_opsi', $item->acak_opsi))>
                         <label class="form-check-label" for="acak_opsi">Acak isi opsi jawaban</label>
@@ -300,6 +302,7 @@
                         Yang berpindah tempat hanya isi opsinya; abjadnya tetap urut A, B, C, D.
                     </div>
                     <div class="form-check">
+                        <input type="hidden" name="tampilkan_hasil" value="0">
                         <input class="form-check-input" type="checkbox" name="tampilkan_hasil" value="1" id="tampilkan_hasil"
                                @checked(old('tampilkan_hasil', $item->tampilkan_hasil))>
                         <label class="form-check-label" for="tampilkan_hasil">Tampilkan nilai &amp; pembahasan ke siswa</label>
@@ -312,6 +315,7 @@
                 <div class="card-header">Proteksi Kecurangan</div>
                 <div class="card-body">
                     <div class="form-check mb-2">
+                        <input type="hidden" name="proteksi_ketat" value="0">
                         <input class="form-check-input" type="checkbox" name="proteksi_ketat" value="1" id="proteksi_ketat"
                                @checked(old('proteksi_ketat', $item->exists ? $item->proteksi_ketat : true))>
                         <label class="form-check-label fw-semibold" for="proteksi_ketat">Aktifkan proteksi ketat</label>
@@ -346,6 +350,7 @@
                     <hr class="my-3">
 
                     <div class="form-check mb-2">
+                        <input type="hidden" name="wajib_exambro" value="0">
                         <input class="form-check-input" type="checkbox" name="wajib_exambro" value="1" id="wajib_exambro"
                                @checked(old('wajib_exambro', $item->wajib_exambro ?? false))>
                         <label class="form-check-label fw-semibold" for="wajib_exambro">Wajib lewat ExamBro</label>

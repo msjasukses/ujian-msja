@@ -114,6 +114,9 @@ final class ApiSiswa
                 'sudah_lewat' => (bool) $ujian->sudah_lewat,
             ],
             'sisa_detik' => $peserta->sisaWaktuDetik(),
+            // Menit tambahan dari pengawas (0 bila tidak ada); sisa_detik
+            // di atas sudah memperhitungkannya.
+            'tambahan_menit' => (int) $peserta->tambahan_menit,
             // Dua angka ini yang dipakai aplikasi untuk mematikan tombol
             // "Selesai" dan menampilkan hitungan kapan tombolnya terbuka.
             // Keputusannya tetap diperiksa ulang server saat tombol ditekan.

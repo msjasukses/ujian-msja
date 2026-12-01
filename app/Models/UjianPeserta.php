@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -45,6 +46,7 @@ class UjianPeserta extends Model
         'waktu_mulai',
         'waktu_selesai',
         'sisa_detik',
+        'tambahan_menit',
         'nilai',
         'skor_objektif',
         'skor_essay',
@@ -67,7 +69,11 @@ class UjianPeserta extends Model
         'skor_essay' => 'decimal:2',
         'essay_dinilai' => 'boolean',
         'dikunci_at' => 'datetime',
+        'tambahan_menit' => 'integer',
     ];
+
+    /** Batas tambahan waktu yang boleh terkumpul pada satu lembar, dalam menit. */
+    public const MAKS_TAMBAHAN_MENIT = 300;
 
     public function ujian()
     {
@@ -94,17 +100,44 @@ class UjianPeserta extends Model
         return self::STATUS[$this->status] ?? $this->status;
     }
 
-    /** Sisa waktu pengerjaan dalam detik, dibatasi jendela waktu ujian. */
+    /**
+     * Sisa waktu pengerjaan dalam detik, dibatasi jendela waktu ujian.
+     *
+     * Tambahan waktu dari pengawas ikut memperpanjang keduanya — durasi
+     * peserta maupun jam tutup ujian baginya. Kalau hanya durasinya yang
+     * ditambah, siswa yang mulai tepat waktu pada ujian yang jendelanya
+     * sepanjang durasi tetap terpotong jam tutup dan tambahannya tak berarti.
+     */
     public function sisaWaktuDetik(): int
     {
         if ($this->status !== self::MULAI || ! $this->waktu_mulai) {
             return 0;
         }
 
-        $batasDurasi = $this->waktu_mulai->copy()->addMinutes($this->ujian->durasi_menit);
-        $batas = $batasDurasi->min($this->ujian->waktu_selesai);
+        $batasDurasi = $this->waktu_mulai->copy()
+            ->addMinutes((int) $this->ujian->durasi_menit + (int) $this->tambahan_menit);
+        $batas = $batasDurasi->min($this->waktuTutup());
 
-        return max(0, now()->diffInSeconds($batas, false));
+        return max(0, (int) now()->diffInSeconds($batas, false));
+    }
+
+    /** Jam tutup ujian bagi peserta ini: jadwal ujian + tambahan waktunya. */
+    public function waktuTutup(): Carbon
+    {
+        return $this->ujian->waktu_selesai->copy()->addMinutes((int) $this->tambahan_menit);
+    }
+
+    /**
+     * Ujian sedang terbuka bagi peserta ini.
+     *
+     * Dibedakan dari Ujian::sedang_berlangsung karena tambahan waktu bersifat
+     * perorangan: siswa yang diberi tambahan masih boleh masuk sesudah jam
+     * tutup jadwal, sementara teman sekelasnya tidak.
+     */
+    public function jendelaTerbuka(): bool
+    {
+        return $this->ujian->status === Ujian::AKTIF
+            && now()->betweenIncluded($this->ujian->waktu_mulai, $this->waktuTutup());
     }
 
     /**

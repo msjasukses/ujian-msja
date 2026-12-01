@@ -187,11 +187,46 @@ class Ujian extends Model
             : KelasMoving::with('anggota')->whereIn('id', $ids)->orderBy('nama_kelas_moving')->get();
     }
 
+    /** Tambahan waktu terbesar yang diberikan pada salah satu peserta (menit). */
+    protected ?int $tambahanTerbesar = null;
+
+    public function tambahanMenitTerbesar(): int
+    {
+        return $this->tambahanTerbesar ??= (int) $this->peserta()->max('tambahan_menit');
+    }
+
+    /**
+     * Jam tutup ujian setelah tambahan waktu: jadwal asli + tambahan terbesar
+     * yang diberikan pengawas pada salah satu pesertanya.
+     *
+     * Dipakai untuk "sudah lewat" — termasuk pembukaan pembahasan — supaya
+     * pembahasan tidak terbuka bagi teman-temannya selagi satu siswa yang
+     * diberi tambahan masih mengerjakan. Boleh-tidaknya seorang siswa masuk
+     * diputuskan per peserta lewat UjianPeserta::jendelaTerbuka().
+     */
+    public function waktuTutupTerakhir(): \Illuminate\Support\Carbon
+    {
+        return $this->waktu_selesai->copy()->addMinutes($this->tambahanMenitTerbesar());
+    }
+
+    /**
+     * Ujian yang jendela pelaksanaannya sedang terbuka pada saat ini,
+     * termasuk yang diperpanjang lewat tambahan waktu peserta.
+     */
+    public function scopeSedangBerjalan($query)
+    {
+        return $query->where('waktu_mulai', '<=', now())
+            ->where(fn ($q) => $q->where('waktu_selesai', '>=', now())
+                ->orWhereHas('peserta', fn ($p) => $p->where('status', UjianPeserta::MULAI)
+                    ->where('tambahan_menit', '>', 0)));
+    }
+
     /** Ujian sedang berada dalam jendela waktu pelaksanaan. */
     public function getSedangBerlangsungAttribute(): bool
     {
         return $this->status === self::AKTIF
-            && now()->betweenIncluded($this->waktu_mulai, $this->waktu_selesai);
+            && now()->gte($this->waktu_mulai)
+            && ! $this->sudah_lewat;
     }
 
     public function getBelumMulaiAttribute(): bool
@@ -201,7 +236,13 @@ class Ujian extends Model
 
     public function getSudahLewatAttribute(): bool
     {
-        return now()->gt($this->waktu_selesai);
+        // Selama jadwal aslinya belum lewat, tambahan waktu tidak perlu
+        // ditanyakan ke database — jalur inilah yang paling sering dilalui.
+        if (now()->lte($this->waktu_selesai)) {
+            return false;
+        }
+
+        return now()->gt($this->waktuTutupTerakhir());
     }
 
     public function getStatusLabelAttribute(): string

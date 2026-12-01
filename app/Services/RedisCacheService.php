@@ -142,10 +142,7 @@ class RedisCacheService
     public function pesertaSedangUjian(): int
     {
         return UjianPeserta::where('status', UjianPeserta::MULAI)
-            ->whereIn('ujian_id', Ujian::aktif()
-                ->where('waktu_mulai', '<=', now())
-                ->where('waktu_selesai', '>=', now())
-                ->select('id'))
+            ->whereIn('ujian_id', Ujian::aktif()->sedangBerjalan()->select('id'))
             ->count();
     }
 

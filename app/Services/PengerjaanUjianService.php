@@ -90,7 +90,9 @@ class PengerjaanUjianService
         if ($ujian->belum_mulai) {
             throw new \RuntimeException('Ujian baru dibuka pada '.$ujian->waktu_mulai->format('d/m/Y H:i').'.');
         }
-        if ($ujian->sudah_lewat) {
+        // Jam tutup milik peserta ini, bukan jadwal ujian semata: siswa yang
+        // diberi tambahan waktu pengawas masih boleh masuk/melanjutkan.
+        if (now()->gt($peserta->waktuTutup())) {
             throw new \RuntimeException('Waktu ujian sudah berakhir.');
         }
 
@@ -320,6 +322,63 @@ class PengerjaanUjianService
                     $jumlah++;
                 }
             });
+
+        return $jumlah;
+    }
+
+    /**
+     * Tambah waktu pengerjaan sejumlah peserta.
+     *
+     * Hanya lembar yang belum selesai yang disentuh — lembar yang sudah
+     * dikumpulkan tidak dibuka lagi lewat jalur ini (itu tugas Reset).
+     * Tambahan menumpuk: memberi 10 lalu 5 menit berarti total 15 menit,
+     * dibatasi UjianPeserta::MAKS_TAMBAHAN_MENIT per lembar.
+     *
+     * Setiap peserta mendapat satu baris jejak berisi jumlah menit, nama
+     * pengawas yang memberi, dan alasannya — tampil di menu Jejak Aktivitas.
+     *
+     * @param  iterable<UjianPeserta>  $peserta
+     * @return int banyaknya lembar yang benar-benar ditambah waktunya
+     */
+    public function tambahWaktu(iterable $peserta, int $menit, string $oleh, ?string $alasan = null): int
+    {
+        $jumlah = 0;
+        $log = [];
+        $sekarang = now();
+        $ip = request()->ip();
+
+        DB::transaction(function () use ($peserta, $menit, $oleh, $alasan, $sekarang, $ip, &$jumlah, &$log) {
+            foreach ($peserta as $p) {
+                if (! in_array($p->status, [UjianPeserta::TERDAFTAR, UjianPeserta::MULAI], true)) {
+                    continue;
+                }
+
+                $baru = min(UjianPeserta::MAKS_TAMBAHAN_MENIT, (int) $p->tambahan_menit + $menit);
+                $diberi = $baru - (int) $p->tambahan_menit;
+
+                if ($diberi <= 0) {
+                    continue;
+                }
+
+                $p->forceFill(['tambahan_menit' => $baru])->save();
+                $jumlah++;
+
+                $log[] = [
+                    'ujian_id' => $p->ujian_id,
+                    'ujian_peserta_id' => $p->id,
+                    'event' => 'tambah_waktu',
+                    'keterangan' => Str::limit('+'.$diberi.' menit (total +'.$baru.') oleh '.$oleh
+                        .($alasan ? ' — '.$alasan : ''), 250),
+                    'ip_address' => $ip,
+                    'created_at' => $sekarang,
+                    'updated_at' => $sekarang,
+                ];
+            }
+
+            foreach (array_chunk($log, 200) as $potong) {
+                UjianLog::insert($potong);
+            }
+        });
 
         return $jumlah;
     }

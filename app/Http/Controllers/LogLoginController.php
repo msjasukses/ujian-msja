@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LoginAttempt;
 use App\Models\Siswa;
+use App\Support\BlokirLogin;
 use App\Support\ExcelExport;
 use Illuminate\Http\Request;
 
@@ -41,7 +42,32 @@ class LogLoginController extends Controller
         $namaSiswa = Siswa::whereIn('nisn', $items->where('guard', 'siswa')->pluck('username')->unique())
             ->pluck('nama_siswa', 'nisn');
 
-        return view('log-login.index', compact('items', 'stat', 'namaSiswa'));
+        $terblokir = BlokirLogin::daftar();
+        $namaTerblokir = Siswa::whereIn('nisn', $terblokir->where('guard', 'siswa')->pluck('username')->unique())
+            ->pluck('nama_siswa', 'nisn');
+
+        return view('log-login.index', compact('items', 'stat', 'namaSiswa', 'terblokir', 'namaTerblokir'));
+    }
+
+    /** Buka blokir "Terlalu banyak percobaan login" untuk satu akun. */
+    public function bukaBlokir(Request $r)
+    {
+        $data = $r->validate([
+            'username' => 'required|string|max:100',
+            'ip' => 'nullable|string|max:45',
+        ]);
+
+        BlokirLogin::buka($data['username'], $data['ip'] ?? null);
+
+        return back()->with('success', "Blokir login {$data['username']} sudah dibuka. Akun bisa langsung login lagi.");
+    }
+
+    /** Buka semua blokir login yang sedang aktif. */
+    public function bukaSemuaBlokir()
+    {
+        $jumlah = BlokirLogin::bukaSemua();
+
+        return back()->with('success', "Blokir login {$jumlah} akun sudah dibuka.");
     }
 
     public function export(Request $r)

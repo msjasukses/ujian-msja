@@ -31,9 +31,12 @@ class UjianSiswaController extends Controller
 
         return view('siswa.index', [
             'siswa' => Pengguna::siswa(),
-            'berlangsung' => $peserta->filter(fn ($p) => $p->ujian->sedang_berlangsung
+            // Jendela per peserta: tambahan waktu dari pengawas bersifat
+            // perorangan, jadi siswa yang diberi tambahan tetap melihat
+            // ujiannya di "berlangsung" sesudah jam tutup jadwal.
+            'berlangsung' => $peserta->filter(fn ($p) => $p->jendelaTerbuka()
                 && $p->status !== UjianPeserta::SELESAI),
-            'lainnya' => $peserta->reject(fn ($p) => $p->ujian->sedang_berlangsung
+            'lainnya' => $peserta->reject(fn ($p) => $p->jendelaTerbuka()
                 && $p->status !== UjianPeserta::SELESAI),
         ]);
     }
@@ -216,7 +219,14 @@ class UjianSiswaController extends Controller
     {
         $this->pastikanMilikSiswa($peserta);
 
-        return response()->json($this->pengawasan->keadaan($peserta));
+        // Sisa waktu ikut dikirim: halaman ini juga dipakai denyut lembar
+        // ujian tiap 15 detik, sehingga tambahan waktu dari pengawas sampai
+        // ke hitung mundur siswa tanpa memuat ulang halaman.
+        return response()->json($this->pengawasan->keadaan($peserta) + [
+            'status' => $peserta->status,
+            'sisa_detik' => $peserta->sisaWaktuDetik(),
+            'tambahan_menit' => (int) $peserta->tambahan_menit,
+        ]);
     }
 
     public function selesai(UjianPeserta $peserta)

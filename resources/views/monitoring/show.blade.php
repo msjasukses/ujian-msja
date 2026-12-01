@@ -20,6 +20,9 @@
             <a href="{{ route('monitoring.export', ['ujian' => $ujian, 'status' => $statusTerpilih, 'rombongan_belajar_id' => request('rombongan_belajar_id')]) }}" class="btn btn-sm btn-outline-success">
                 <i class="bi bi-file-earmark-excel me-1"></i>Export
             </a>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalTambahWaktuSemua">
+                <i class="bi bi-alarm me-1"></i>Tambah Waktu
+            </button>
             <form method="POST" action="{{ route('monitoring.selesai-semua', $ujian) }}"
                   data-konfirmasi="Kumpulkan paksa lembar jawaban SEMUA peserta yang masih mengerjakan?">
                 @csrf
@@ -214,6 +217,9 @@
                                     {{ $p->status === UjianPeserta::MULAI
                                         ? sprintf('%02d:%02d', intdiv($p->sisaWaktuDetik(), 60), $p->sisaWaktuDetik() % 60)
                                         : '-' }}
+                                    @if ($p->tambahan_menit)
+                                        <div><span class="badge text-bg-info" title="Tambahan waktu dari pengawas">+{{ $p->tambahan_menit }} mnt</span></div>
+                                    @endif
                                 </td>
                                 <td class="text-center">{{ $p->status === UjianPeserta::SELESAI ? (float) $p->nilai : '-' }}</td>
                                 <td class="text-center">
@@ -258,6 +264,13 @@
                                             </button>
                                         </form>
                                     @endif
+                                    @if (in_array($p->status, [UjianPeserta::TERDAFTAR, UjianPeserta::MULAI]))
+                                        <button type="button" class="btn btn-sm btn-outline-primary" title="Tambah waktu siswa ini"
+                                                data-tambah-waktu="{{ $p->id }}" data-nama="{{ $p->siswa->nama_siswa ?? 'siswa ini' }}"
+                                                data-tambahan="{{ (int) $p->tambahan_menit }}">
+                                            <i class="bi bi-alarm"></i>
+                                        </button>
+                                    @endif
                                     @if ($p->status === UjianPeserta::MULAI)
                                         <form method="POST" action="{{ route('monitoring.selesai', [$ujian, $p]) }}" class="d-inline"
                                               data-konfirmasi="Kumpulkan paksa lembar jawaban {{ $p->siswa->nama_siswa ?? 'siswa ini' }}?">
@@ -292,6 +305,72 @@
         </div>
     </div>
 
+</div>
+
+{{-- Tambah waktu untuk seluruh peserta (mengikuti saringan kelas yang sedang dilihat). --}}
+@php $rombelSaring = request('rombongan_belajar_id') ? Referensi::rombel()->firstWhere('id', (int) request('rombongan_belajar_id')) : null; @endphp
+<div class="modal fade" id="modalTambahWaktuSemua" tabindex="-1" aria-labelledby="judulTambahWaktuSemua" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ route('monitoring.tambah-waktu-semua', $ujian) }}" class="modal-content">
+            @csrf
+            @if ($rombelSaring)
+                <input type="hidden" name="rombongan_belajar_id" value="{{ $rombelSaring->id }}">
+            @endif
+            <div class="modal-header">
+                <h5 class="modal-title" id="judulTambahWaktuSemua"><i class="bi bi-alarm me-1"></i>Tambah Waktu Ujian</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">
+                    Berlaku untuk peserta <strong>{{ $rombelSaring ? 'kelas '.$rombelSaring->nama_rombel : 'semua kelas' }}</strong>
+                    yang belum selesai. Hitung mundur di layar siswa ikut bertambah dalam ±15 detik tanpa perlu masuk ulang.
+                    Peserta yang sudah mengumpulkan tidak ikut.
+                </p>
+                @include('monitoring.partials.isian-tambah-waktu', ['awalan' => 'semua'])
+                <div class="mb-0">
+                    <label class="form-label">Diberikan kepada</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="sasaran" id="sasaranSedang" value="sedang" checked>
+                        <label class="form-check-label" for="sasaranSedang">Hanya yang sedang mengerjakan</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="sasaran" id="sasaranBelum" value="belum_selesai">
+                        <label class="form-check-label" for="sasaranBelum">
+                            Semua yang belum selesai <span class="text-muted small">(termasuk yang belum mulai — durasi mereka ikut lebih panjang)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Tambah Waktu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Tambah waktu satu siswa; alamat dan namanya diisi saat tombol di barisnya ditekan. --}}
+<div class="modal fade" id="modalTambahWaktuPeserta" tabindex="-1" aria-labelledby="judulTambahWaktuPeserta" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="#" class="modal-content" id="formTambahWaktuPeserta">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title" id="judulTambahWaktuPeserta"><i class="bi bi-alarm me-1"></i>Tambah Waktu Siswa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Tambah waktu untuk <strong id="namaTambahWaktu">—</strong>.
+                    <span class="small text-muted d-block" id="infoTambahanLama"></span>
+                </p>
+                @include('monitoring.partials.isian-tambah-waktu', ['awalan' => 'peserta'])
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Tambah Waktu</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <div class="mt-3">
@@ -414,7 +493,8 @@
                     <td class="small">${aman(p.kelas)}</td>
                     <td class="text-center"><span class="badge ${kelasStatus[p.status] || 'badge-soft'}">${aman(p.status_label)}</span></td>
                     <td class="text-center small">${p.terjawab} / ${jumlahButir}</td>
-                    <td class="text-center small font-monospace">${p.sisa_waktu}</td>
+                    <td class="text-center small font-monospace">${p.sisa_waktu}${p.tambahan_menit
+                        ? `<div><span class="badge text-bg-info" title="Tambahan waktu dari pengawas">+${p.tambahan_menit} mnt</span></div>` : ''}</td>
                     <td class="text-center">${p.nilai !== null ? p.nilai : '-'}</td>
                     <td class="text-center">${langgar}${rincian}</td>
                     <td class="small text-muted">${aman(p.browser || '-')}<div>${aman(p.ip || '')}</div>${reset}${ganda}</td>
@@ -457,6 +537,12 @@
                 `Aktifkan kembali lembar ${nama}? Hitungan pelanggarannya dinolkan dan peserta dapat melanjutkan ujian.`));
         }
 
+        if (p.status === 'mulai' || p.status === 'terdaftar') {
+            tombol.push(`<button type="button" class="btn btn-sm btn-outline-primary" title="Tambah waktu siswa ini"
+                data-tambah-waktu="${p.id}" data-nama="${aman(nama)}" data-tambahan="${p.tambahan_menit || 0}">
+                <i class="bi bi-alarm"></i></button>`);
+        }
+
         if (p.status === 'mulai') {
             tombol.push(tombolAksi(polaSelesai, p, 'btn-outline-danger', 'bi-stop-circle',
                 'Kumpulkan paksa',
@@ -491,6 +577,30 @@
     }
     inputCari.addEventListener('input', terapkanCari);
     terapkanCari();
+
+    /*
+     * Tombol tambah waktu per siswa. Didengarkan di tingkat dokumen karena
+     * baris tabel dibangun ulang tiap penyegaran.
+     */
+    const polaTambahWaktu = @json(route('monitoring.tambah-waktu', [$ujian, '__PESERTA__']));
+    const modalTambahWaktu = new bootstrap.Modal(document.getElementById('modalTambahWaktuPeserta'));
+
+    document.addEventListener('click', function (e) {
+        const tombol = e.target.closest('[data-tambah-waktu]');
+        if (! tombol) return;
+
+        const form = document.getElementById('formTambahWaktuPeserta');
+        form.action = polaTambahWaktu.replace('__PESERTA__', tombol.dataset.tambahWaktu);
+        document.getElementById('namaTambahWaktu').textContent = tombol.dataset.nama;
+
+        const lama = Number(tombol.dataset.tambahan || 0);
+        document.getElementById('infoTambahanLama').textContent = lama
+            ? `Sudah pernah ditambah ${lama} menit; tambahan baru akan dijumlahkan.`
+            : 'Hitung mundur di layar siswa ikut bertambah dalam ±15 detik tanpa perlu masuk ulang.';
+
+        form.querySelector('[name=alasan]').value = '';
+        modalTambahWaktu.show();
+    });
 
     setInterval(segarkan, 15000);
 </script>

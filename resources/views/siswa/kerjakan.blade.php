@@ -516,9 +516,79 @@
         perbaruiTombolSelesai();
 
         if (sisaDetik === 0) {
-            alert('Waktu ujian habis. Lembar jawaban Anda dikumpulkan otomatis.');
-            kumpulkanOtomatis();
+            waktuHabis();
         }
+    }
+
+    /*
+     * Hitung mundur di layar mencapai nol.
+     *
+     * Server ditanya dulu sebelum mengumpulkan: pengawas bisa saja baru
+     * menambah waktu dan denyut berikutnya belum sempat membawa kabarnya.
+     * Tanpa pemeriksaan ini, tambahan yang diberikan pada detik-detik
+     * terakhir justru berujung lembar terkumpul.
+     */
+    let memeriksaAkhir = false;
+
+    function waktuHabis() {
+        if (memeriksaAkhir) return;
+        memeriksaAkhir = true;
+
+        fetch(urlDenyut, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .catch(function () { return null; })
+            .then(function (data) {
+                memeriksaAkhir = false;
+
+                if (data && data.status === 'mulai' && data.sisa_detik > 0) {
+                    selaraskanWaktu(data);
+                    return;
+                }
+
+                memeriksaAkhir = true;   // jangan diulang tiap detik
+                alert('Waktu ujian habis. Lembar jawaban Anda dikumpulkan otomatis.');
+                kumpulkanOtomatis();
+            });
+    }
+
+    /*
+     * Terima sisa waktu dari server (denyut maupun simpan jawaban).
+     * Bila bertambah cukup banyak, berarti pengawas menambah waktu: siswa
+     * diberi tahu supaya tidak bingung melihat jamnya melompat.
+     */
+    function selaraskanWaktu(data) {
+        if (! data || typeof data.sisa_detik !== 'number') return;
+
+        const bertambah = data.sisa_detik - sisaDetik;
+        sisaDetik = data.sisa_detik;
+
+        if (bertambah >= 30) {
+            const jam = document.getElementById('penghitungWaktu');
+            jam.classList.remove('waktu-hampir', 'text-bg-danger', 'text-white');
+            beriTahuTambahan(Math.round(bertambah / 60));
+        }
+
+        perbaruiTombolSelesai();
+    }
+
+    function beriTahuTambahan(menit) {
+        let kotak = document.getElementById('kabarTambahanWaktu');
+
+        if (! kotak) {
+            kotak = document.createElement('div');
+            kotak.id = 'kabarTambahanWaktu';
+            kotak.className = 'alert alert-success shadow position-fixed top-0 start-50 translate-middle-x mt-3';
+            kotak.style.zIndex = 2000;
+            kotak.setAttribute('role', 'status');
+            document.body.appendChild(kotak);
+        }
+
+        kotak.innerHTML = '<i class="bi bi-alarm me-1"></i>Pengawas menambah waktu ujian Anda'
+            + (menit > 0 ? ' sekitar <strong>' + menit + ' menit</strong>.' : '.');
+        kotak.style.display = '';
+
+        clearTimeout(kotak._tutup);
+        kotak._tutup = setTimeout(function () { kotak.style.display = 'none'; }, 8000);
     }
 
     /*
@@ -625,7 +695,7 @@
                 return;
             }
 
-            sisaDetik = data.sisa_detik;
+            selaraskanWaktu(data);
             sudahDijawab = new Set(data.soal_terjawab);
             perbaruiNavigasi();
             // Sisa waktu baru saja diselaraskan dengan server; tombol Selesai
@@ -846,6 +916,13 @@
 
         fetch(urlDenyut, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
             .then(function (res) {
+                if (res.ok) {
+                    // Denyut sekaligus menyelaraskan hitung mundur: tambahan
+                    // waktu dari pengawas sampai paling lambat 15 detik.
+                    return res.json().then(function (data) {
+                        if (data && data.status === 'mulai' && ! memeriksaAkhir) selaraskanWaktu(data);
+                    });
+                }
                 if (res.status !== 401) return;
                 return res.json().then(function (data) {
                     if (data && data.sesi_berakhir) sesiBerakhir(data);

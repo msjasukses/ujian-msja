@@ -199,6 +199,7 @@ class MonitoringController extends Controller
                 'status_label' => $p->status_label,
                 'terjawab' => $p->terjawab,
                 'sisa_waktu' => $p->status === UjianPeserta::MULAI ? $this->formatDurasi($p->sisaWaktuDetik()) : '-',
+                'tambahan_menit' => (int) $p->tambahan_menit,
                 'nilai' => $p->status === UjianPeserta::SELESAI ? (float) $p->nilai : null,
                 'ip' => $p->ip_address,
                 'browser' => $p->browser,
@@ -278,6 +279,87 @@ class MonitoringController extends Controller
 
         return back()->with('success', $terkunci->count().' peserta yang terkunci diizinkan melanjutkan ujian. '
             .'Hitungan pelanggaran mereka dinolkan; rincian pelanggarannya tetap tercatat.');
+    }
+
+    /**
+     * Tambah waktu untuk satu siswa — misalnya yang tertahan kendala teknis.
+     * Sisa waktu di layarnya ikut bertambah lewat denyut lembar ujian,
+     * tanpa perlu masuk ulang.
+     */
+    public function tambahWaktu(Request $r, Ujian $ujian, UjianPeserta $peserta)
+    {
+        abort_unless($peserta->ujian_id === $ujian->id, 404);
+
+        $data = $this->validasiTambahWaktu($r);
+
+        if (! in_array($peserta->status, [UjianPeserta::TERDAFTAR, UjianPeserta::MULAI], true)) {
+            return back()->with('error', 'Waktu hanya bisa ditambah untuk peserta yang belum selesai. '
+                .'Lembar yang sudah dikumpulkan perlu direset lebih dulu.');
+        }
+
+        if ((int) $peserta->tambahan_menit >= UjianPeserta::MAKS_TAMBAHAN_MENIT) {
+            return back()->with('error', 'Tambahan waktu peserta ini sudah mencapai batas '
+                .UjianPeserta::MAKS_TAMBAHAN_MENIT.' menit.');
+        }
+
+        $this->pengerjaan->tambahWaktu([$peserta], $data['menit'], Pengguna::nama(), $data['alasan'] ?? null);
+        $peserta->refresh();
+
+        return back()->with('success', 'Waktu '.($peserta->siswa->nama_siswa ?? 'peserta').' ditambah '
+            .$data['menit'].' menit (total tambahan '.$peserta->tambahan_menit.' menit). '
+            .'Layar siswa menyesuaikan dalam ±15 detik.');
+    }
+
+    /**
+     * Tambah waktu untuk seluruh peserta yang belum selesai pada ujian ini.
+     *
+     * Mengikuti saringan kelas yang sedang dilihat pengawas, sehingga
+     * tambahan bisa diberikan per ruang/kelas. Pilihan "sedang" hanya
+     * menyentuh yang sedang mengerjakan; "belum_selesai" ikut menambah
+     * peserta yang belum mulai — durasi mereka nanti ikut lebih panjang.
+     */
+    public function tambahWaktuSemua(Request $r, Ujian $ujian)
+    {
+        $data = $this->validasiTambahWaktu($r) + $r->validate([
+            'sasaran' => 'required|in:sedang,belum_selesai',
+            'rombongan_belajar_id' => 'nullable|integer',
+        ]);
+
+        $status = $data['sasaran'] === 'sedang'
+            ? [UjianPeserta::MULAI]
+            : [UjianPeserta::MULAI, UjianPeserta::TERDAFTAR];
+
+        $peserta = $ujian->peserta()
+            ->whereIn('status', $status)
+            ->when($data['rombongan_belajar_id'] ?? null, fn ($q, $v) => $q->where('rombongan_belajar_id', $v))
+            ->get();
+
+        if ($peserta->isEmpty()) {
+            return back()->with('error', 'Tidak ada peserta yang bisa ditambah waktunya.');
+        }
+
+        $jumlah = $this->pengerjaan->tambahWaktu($peserta, $data['menit'], Pengguna::nama(), $data['alasan'] ?? null);
+
+        if ($jumlah === 0) {
+            return back()->with('error', 'Tambahan waktu seluruh peserta sudah mencapai batas '
+                .UjianPeserta::MAKS_TAMBAHAN_MENIT.' menit.');
+        }
+
+        return back()->with('success', "Waktu {$jumlah} peserta ditambah {$data['menit']} menit. "
+            .'Layar siswa menyesuaikan dalam ±15 detik.');
+    }
+
+    /** @return array{menit:int, alasan?:string|null} */
+    protected function validasiTambahWaktu(Request $r): array
+    {
+        $data = $r->validate([
+            'menit' => 'required|integer|min:1|max:120',
+            'alasan' => 'nullable|string|max:150',
+        ], [], ['menit' => 'Tambahan menit', 'alasan' => 'Alasan']);
+
+        $data['menit'] = (int) $data['menit'];
+
+        return $data;
     }
 
     /** Kumpulkan paksa lembar jawaban seorang peserta. */

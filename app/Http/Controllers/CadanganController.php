@@ -36,7 +36,7 @@ class CadanganController extends Controller
             'sisaDisk' => @disk_free_space(storage_path()) ?: null,
             'batasUnggah' => ini_get('upload_max_filesize'),
             'sedangUjian' => UjianPeserta::where('status', UjianPeserta::MULAI)
-                ->whereIn('ujian_id', Ujian::aktif()->where('waktu_mulai', '<=', now())->where('waktu_selesai', '>=', now())->select('id'))
+                ->whereIn('ujian_id', Ujian::aktif()->sedangBerjalan()->select('id'))
                 ->count(),
         ]);
     }

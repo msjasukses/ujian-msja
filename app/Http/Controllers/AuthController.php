@@ -24,9 +24,9 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     /** Batas percobaan per username+IP sebelum diblokir sementara. */
-    protected const MAKS_PERCOBAAN = 10;
+    public const MAKS_PERCOBAAN = 10;
 
-    protected const JEDA_DETIK = 600;
+    public const JEDA_DETIK = 600;
 
     /** Kolom username per peran. */
     protected const KOLOM_LOGIN = [

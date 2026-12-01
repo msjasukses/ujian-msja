@@ -45,8 +45,7 @@ class DashboardController extends Controller
                     'peserta as sedang_count' => fn ($q) => $q->where('status', UjianPeserta::MULAI),
                     'peserta as selesai_count' => fn ($q) => $q->where('status', UjianPeserta::SELESAI),
                 ])
-                ->where('waktu_mulai', '<=', now())
-                ->where('waktu_selesai', '>=', now())
+                ->sedangBerjalan()
                 ->get(),
             'loginTerakhir' => Pengguna::isAdmin()
                 ? LoginAttempt::latest('id')->limit(8)->get()

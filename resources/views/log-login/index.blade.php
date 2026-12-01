@@ -40,6 +40,71 @@
     </div>
 </div>
 
+{{-- Akun yang sedang kena "Terlalu banyak percobaan login". --}}
+<div class="card mb-3 {{ $terblokir->isNotEmpty() ? 'border-danger' : '' }}" id="akun-terblokir">
+    <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <span>
+            <i class="bi bi-lock-fill me-1 {{ $terblokir->isNotEmpty() ? 'text-danger' : 'text-muted' }}"></i>
+            Akun Terblokir Sementara
+            <span class="badge {{ $terblokir->isNotEmpty() ? 'text-bg-danger' : 'text-bg-secondary' }} ms-1">{{ $terblokir->count() }}</span>
+        </span>
+        @if ($terblokir->isNotEmpty())
+            <form method="POST" action="{{ route('log-login.buka-semua-blokir') }}"
+                  data-konfirmasi="Buka blokir login semua akun di daftar ini?">
+                @csrf
+                <button class="btn btn-sm btn-danger"><i class="bi bi-unlock me-1"></i>Buka Semua Blokir</button>
+            </form>
+        @endif
+    </div>
+    @if ($terblokir->isEmpty())
+        <div class="card-body small text-muted">
+            Tidak ada akun yang sedang terblokir. Jika ada siswa/guru melihat pesan
+            "Terlalu banyak percobaan login", muat ulang halaman ini lalu klik <b>Buka Blokir</b>.
+        </div>
+    @else
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Peran</th>
+                        <th>IP</th>
+                        <th class="text-center">Gagal</th>
+                        <th class="text-center">Sisa blokir</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($terblokir as $b)
+                        <tr>
+                            <td class="small">
+                                <span class="font-monospace">{{ $b['username'] }}</span>
+                                @if ($b['guard'] === 'siswa' && isset($namaTerblokir[$b['username']]))
+                                    <div class="text-muted">{{ $namaTerblokir[$b['username']] }}</div>
+                                @endif
+                            </td>
+                            <td class="small">{{ LoginAttempt::GUARD[$b['guard']] ?? $b['guard'] }}</td>
+                            <td class="small text-muted">{{ $b['ip'] }}</td>
+                            <td class="text-center small">{{ $b['gagal'] }}x</td>
+                            <td class="text-center small">
+                                <span class="badge text-bg-warning">{{ ceil($b['sisa_detik'] / 60) }} menit</span>
+                            </td>
+                            <td class="text-end">
+                                <form method="POST" action="{{ route('log-login.buka-blokir') }}" class="d-inline">
+                                    @csrf
+                                    <input type="hidden" name="username" value="{{ $b['username'] }}">
+                                    <input type="hidden" name="ip" value="{{ $b['ip'] }}">
+                                    <button class="btn btn-sm btn-outline-success"><i class="bi bi-unlock me-1"></i>Buka Blokir</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</div>
+
 <div class="card">
     <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
         <span>Riwayat Login</span>

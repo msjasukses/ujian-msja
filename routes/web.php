@@ -163,6 +163,8 @@ Route::middleware('pengelola')->group(function () {
     Route::post('monitoring/{ujian}/peserta/{peserta}/buka-kunci', [MonitoringController::class, 'bukaKunci'])->name('monitoring.buka-kunci');
     Route::post('monitoring/{ujian}/buka-kunci-semua', [MonitoringController::class, 'bukaKunciSemua'])->name('monitoring.buka-kunci-semua');
     Route::post('monitoring/{ujian}/selesai-semua', [MonitoringController::class, 'selesaikanSemua'])->name('monitoring.selesai-semua');
+    Route::post('monitoring/{ujian}/peserta/{peserta}/tambah-waktu', [MonitoringController::class, 'tambahWaktu'])->name('monitoring.tambah-waktu');
+    Route::post('monitoring/{ujian}/tambah-waktu', [MonitoringController::class, 'tambahWaktuSemua'])->name('monitoring.tambah-waktu-semua');
 
     // --- Data referensi dari Data Center (read-only, khusus admin/operator) ---
     Route::middleware('admin')->prefix('referensi')->name('referensi.')->group(function () {
@@ -181,6 +183,8 @@ Route::middleware('pengelola')->group(function () {
         Route::get('log-login', [LogLoginController::class, 'index'])->name('log-login.index');
         Route::get('log-login/export', [LogLoginController::class, 'export'])->name('log-login.export');
         Route::delete('log-login', [LogLoginController::class, 'bersihkan'])->name('log-login.bersihkan');
+        Route::post('log-login/buka-blokir', [LogLoginController::class, 'bukaBlokir'])->name('log-login.buka-blokir');
+        Route::post('log-login/buka-semua-blokir', [LogLoginController::class, 'bukaSemuaBlokir'])->name('log-login.buka-semua-blokir');
 
         Route::delete('pengguna/hapus-massal', [PenggunaController::class, 'hapusMassal'])->name('pengguna.hapus-massal');
         Route::resource('pengguna', PenggunaController::class)->except('show');

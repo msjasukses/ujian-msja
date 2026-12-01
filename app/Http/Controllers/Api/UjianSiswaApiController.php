@@ -39,7 +39,8 @@ class UjianSiswaApiController extends Controller
             ->sortByDesc(fn ($p) => $p->ujian->waktu_mulai)
             ->values();
 
-        $berlangsung = $peserta->filter(fn ($p) => $p->ujian->sedang_berlangsung
+        // Jendela per peserta, mengikuti tambahan waktu dari pengawas.
+        $berlangsung = $peserta->filter(fn ($p) => $p->jendelaTerbuka()
             && $p->status !== UjianPeserta::SELESAI);
 
         return response()->json([
@@ -181,7 +182,10 @@ class UjianSiswaApiController extends Controller
 
         return response()->json([
             'status' => $peserta->status,
+            // Sudah termasuk tambahan waktu dari pengawas; aplikasi cukup
+            // menimpa hitung mundurnya dengan angka ini tiap denyut.
             'sisa_detik' => $peserta->sisaWaktuDetik(),
+            'tambahan_menit' => (int) $peserta->tambahan_menit,
             // Ikut dikirim di denyut supaya aplikasi tidak perlu menghitung
             // ambangnya sendiri: tombol "Selesai" cukup mengikuti kabar ini.
             'boleh_kumpul' => $peserta->bolehKumpulkan(),

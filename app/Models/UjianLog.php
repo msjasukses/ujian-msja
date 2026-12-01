@@ -40,6 +40,7 @@ class UjianLog extends Model
         'dikunci' => 'Lembar dikunci karena pelanggaran berulang',
         'dibuka_pengawas' => 'Kunci dibuka pengawas',
         'sesi_ganda' => 'Akun masuk dari perangkat lain — sesi lama diakhiri',
+        'tambah_waktu' => 'Waktu ujian ditambah pengawas',
     ];
 
     public function ujian()
