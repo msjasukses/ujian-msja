@@ -162,6 +162,7 @@ Route::middleware('pengelola')->group(function () {
     Route::post('monitoring/{ujian}/peserta/{peserta}/selesai', [MonitoringController::class, 'selesaikan'])->name('monitoring.selesai');
     Route::post('monitoring/{ujian}/peserta/{peserta}/buka-kunci', [MonitoringController::class, 'bukaKunci'])->name('monitoring.buka-kunci');
     Route::post('monitoring/{ujian}/buka-kunci-semua', [MonitoringController::class, 'bukaKunciSemua'])->name('monitoring.buka-kunci-semua');
+    Route::post('monitoring/{ujian}/izinkan-ulang-semua', [MonitoringController::class, 'izinkanUlangSemua'])->name('monitoring.izinkan-ulang-semua');
     Route::post('monitoring/{ujian}/selesai-semua', [MonitoringController::class, 'selesaikanSemua'])->name('monitoring.selesai-semua');
     Route::post('monitoring/{ujian}/peserta/{peserta}/tambah-waktu', [MonitoringController::class, 'tambahWaktu'])->name('monitoring.tambah-waktu');
     Route::post('monitoring/{ujian}/tambah-waktu', [MonitoringController::class, 'tambahWaktuSemua'])->name('monitoring.tambah-waktu-semua');

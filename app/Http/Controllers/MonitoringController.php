@@ -362,6 +362,51 @@ class MonitoringController extends Controller
         return $data;
     }
 
+    /**
+     * Izinkan ulang seluruh peserta yang sudah selesai melanjutkan ujian
+     * TANPA mereset jawaban — misalnya yang terlanjur menekan "Selesai" atau
+     * lembarnya terkumpul karena kendala teknis.
+     *
+     * Mengikuti saringan kelas yang sedang dilihat pengawas. Tambahan menit
+     * opsional diberikan bersamaan, berguna bagi yang waktunya sudah habis.
+     */
+    public function izinkanUlangSemua(Request $r, Ujian $ujian)
+    {
+        $data = $r->validate([
+            'menit' => 'nullable|integer|min:0|max:120',
+            'alasan' => 'nullable|string|max:150',
+            'rombongan_belajar_id' => 'nullable|integer',
+        ], [], ['menit' => 'Tambahan menit', 'alasan' => 'Alasan']);
+
+        if ($ujian->status !== Ujian::AKTIF) {
+            return back()->with('error', 'Ujian harus berstatus aktif untuk mengizinkan peserta mengerjakan ulang.');
+        }
+
+        $peserta = $ujian->peserta()
+            ->with('ujian')
+            ->where('status', UjianPeserta::SELESAI)
+            ->when($data['rombongan_belajar_id'] ?? null, fn ($q, $v) => $q->where('rombongan_belajar_id', $v))
+            ->get();
+
+        if ($peserta->isEmpty()) {
+            return back()->with('error', 'Tidak ada peserta berstatus selesai yang bisa diizinkan ulang.');
+        }
+
+        $menit = (int) ($data['menit'] ?? 0);
+        $hasil = $this->pengerjaan->izinkanUlang($peserta, $menit, Pengguna::nama(), $data['alasan'] ?? null);
+
+        $pesanHabis = $hasil['habis']
+            ? " {$hasil['habis']} peserta tidak dibuka karena waktunya sudah habis — beri tambahan menit lalu ulangi."
+            : '';
+
+        if ($hasil['dibuka'] === 0) {
+            return back()->with('error', 'Tidak ada peserta yang dibuka.'.$pesanHabis);
+        }
+
+        return back()->with('success', "{$hasil['dibuka']} peserta diizinkan melanjutkan ujian. "
+            .'Jawaban sebelumnya tetap tersimpan; nilai dihitung ulang saat dikumpulkan lagi.'.$pesanHabis);
+    }
+
     /** Kumpulkan paksa lembar jawaban seorang peserta. */
     public function selesaikan(Ujian $ujian, UjianPeserta $peserta)
     {

@@ -23,6 +23,10 @@
             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalTambahWaktuSemua">
                 <i class="bi bi-alarm me-1"></i>Tambah Waktu
             </button>
+            <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalIzinkanUlangSemua"
+                    title="Buka kembali peserta yang sudah selesai tanpa menghapus jawaban">
+                <i class="bi bi-arrow-repeat me-1"></i>Izinkan Ulang Semua
+            </button>
             <form method="POST" action="{{ route('monitoring.selesai-semua', $ujian) }}"
                   data-konfirmasi="Kumpulkan paksa lembar jawaban SEMUA peserta yang masih mengerjakan?">
                 @csrf
@@ -344,6 +348,43 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
                 <button class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Tambah Waktu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Izinkan ulang peserta yang sudah selesai tanpa menghapus jawabannya. --}}
+<div class="modal fade" id="modalIzinkanUlangSemua" tabindex="-1" aria-labelledby="judulIzinkanUlangSemua" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ route('monitoring.izinkan-ulang-semua', $ujian) }}" class="modal-content">
+            @csrf
+            @if ($rombelSaring)
+                <input type="hidden" name="rombongan_belajar_id" value="{{ $rombelSaring->id }}">
+            @endif
+            <div class="modal-header">
+                <h5 class="modal-title" id="judulIzinkanUlangSemua"><i class="bi bi-arrow-repeat me-1"></i>Izinkan Ulang Semua</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">
+                    Seluruh peserta <strong>{{ $rombelSaring ? 'kelas '.$rombelSaring->nama_rombel : 'semua kelas' }}</strong>
+                    yang berstatus <strong>Selesai</strong> dibuka kembali dan dapat melanjutkan ujian.
+                    <strong>Jawaban tidak dihapus</strong> — siswa melanjutkan dari jawaban terakhirnya, dan nilai
+                    dihitung ulang saat lembar dikumpulkan lagi. Sisa waktu mengikuti jam mulai semula;
+                    peserta yang waktunya sudah habis hanya ikut dibuka bila diberi tambahan menit.
+                </p>
+                <div class="mb-3">
+                    <label class="form-label" for="izinUlangMenit">Tambahan menit <span class="text-muted small">(opsional)</span></label>
+                    <input type="number" class="form-control" id="izinUlangMenit" name="menit" min="0" max="120" value="0">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label" for="izinUlangAlasan">Alasan <span class="text-muted small">(opsional)</span></label>
+                    <input type="text" class="form-control" id="izinUlangAlasan" name="alasan" maxlength="150" placeholder="mis. terlanjur menekan Selesai">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-success"><i class="bi bi-arrow-repeat me-1"></i>Izinkan Ulang ({{ $ringkasan['selesai'] }})</button>
             </div>
         </form>
     </div>

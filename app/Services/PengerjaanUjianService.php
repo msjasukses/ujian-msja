@@ -384,6 +384,63 @@ class PengerjaanUjianService
     }
 
     /**
+     * Buka kembali lembar yang sudah dikumpulkan TANPA menghapus jawaban.
+     *
+     * Berbeda dari reset(): jawaban, urutan soal, dan nilai essay yang sudah
+     * diberi guru tetap utuh; peserta kembali ke status "mengerjakan" dan
+     * melanjutkan dari jawaban terakhirnya. Nilai dihitung ulang saat lembar
+     * dikumpulkan lagi (oleh siswa, pengawas, atau otomatis saat waktu habis).
+     *
+     * Sisa waktunya tetap mengikuti jam mulai semula. Peserta yang waktunya
+     * sudah habis hanya ikut dibuka bila diberi tambahan menit yang cukup —
+     * tanpa itu ia akan langsung dikumpulkan otomatis lagi oleh
+     * tutupYangKedaluwarsa(), jadi tidak disentuh sama sekali.
+     *
+     * @param  iterable<UjianPeserta>  $peserta
+     * @return array{dibuka:int, habis:int}
+     */
+    public function izinkanUlang(iterable $peserta, int $menit, string $oleh, ?string $alasan = null): array
+    {
+        $dibuka = 0;
+        $habis = 0;
+
+        DB::transaction(function () use ($peserta, $menit, $oleh, $alasan, &$dibuka, &$habis) {
+            foreach ($peserta as $p) {
+                if ($p->status !== UjianPeserta::SELESAI || ! $p->waktu_mulai) {
+                    continue;
+                }
+
+                $tambahan = min(UjianPeserta::MAKS_TAMBAHAN_MENIT, (int) $p->tambahan_menit + $menit);
+
+                // Coba hitung sisa waktunya dulu tanpa menyimpan apa pun.
+                $p->status = UjianPeserta::MULAI;
+                $p->tambahan_menit = $tambahan;
+
+                if ($p->sisaWaktuDetik() <= 0) {
+                    $p->refresh();
+                    $habis++;
+
+                    continue;
+                }
+
+                $p->forceFill([
+                    'waktu_selesai' => null,
+                    'sisa_detik' => $p->sisaWaktuDetik(),
+                ])->save();
+
+                $dibuka++;
+
+                UjianLog::catat($p->ujian_id, $p->id, 'izinkan_ulang', Str::limit(
+                    'Dibuka kembali tanpa reset oleh '.$oleh
+                    .($menit > 0 ? ' (+'.$menit.' menit)' : '')
+                    .($alasan ? ' — '.$alasan : ''), 250));
+            }
+        });
+
+        return ['dibuka' => $dibuka, 'habis' => $habis];
+    }
+
+    /**
      * Reset pengerjaan seorang peserta — dipakai pengawas saat siswa terputus
      * atau salah mulai. Seluruh jawabannya dihapus dan sesi dibuka lagi.
      */
