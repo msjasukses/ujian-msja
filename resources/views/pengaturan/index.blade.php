@@ -54,34 +54,40 @@
             <div class="card">
                 <div class="card-header"><i class="bi bi-phone me-1"></i>Alamat Aplikasi Ujian untuk Aplikasi Siswa</div>
                 <div class="card-body">
-                    <label for="alamat_aplikasi" class="form-label">Alamat lengkap aplikasi ujian ini</label>
-                    <div class="input-group has-validation">
-                        <input type="text" name="alamat_aplikasi" id="alamat_aplikasi"
-                               class="form-control font-monospace @error('alamat_aplikasi') is-invalid @enderror"
-                               value="{{ old('alamat_aplikasi', $alamatAplikasi) }}"
-                               placeholder="{{ $alamatHalamanIni }}" inputmode="url" autocomplete="off">
-                        <button type="button" class="btn btn-outline-secondary"
-                                onclick="document.getElementById('alamat_aplikasi').value = @js($alamatHalamanIni)">
-                            Pakai alamat halaman ini
-                        </button>
-                        @error('alamat_aplikasi')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
+                    @foreach ([
+                        ['alamat_aplikasi', 'Alamat online (domain)', $alamatAplikasi, 'https://cbt.sekolah.sch.id',
+                            'Dipakai dari mana saja lewat internet. Sekolah dengan VPS cukup mengisi ini.'],
+                        ['alamat_aplikasi_lokal', 'Alamat lokal (IP jaringan sekolah)', $alamatAplikasiLokal, 'https://172.16.100.20/ujian-msja',
+                            'Server yang sama, lewat Wi-Fi sekolah tanpa internet. Kosongkan bila tidak ada server lokal.'],
+                    ] as [$nama, $label, $nilai, $contoh, $bantuan])
+                        <div class="mb-3">
+                            <label for="{{ $nama }}" class="form-label fw-semibold mb-1">{{ $label }}</label>
+                            <div class="input-group has-validation">
+                                <input type="text" name="{{ $nama }}" id="{{ $nama }}"
+                                       class="form-control font-monospace @error($nama) is-invalid @enderror"
+                                       value="{{ old($nama, $nilai) }}"
+                                       placeholder="{{ $contoh }}" inputmode="url" autocomplete="off">
+                                <button type="button" class="btn btn-outline-secondary"
+                                        title="Isi dengan alamat yang sedang Anda buka"
+                                        onclick="document.getElementById(@js($nama)).value = @js($alamatHalamanIni)">
+                                    Alamat halaman ini
+                                </button>
+                                @error($nama)<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="form-text">{{ $bantuan }}</div>
+                        </div>
+                    @endforeach
 
-                    <div class="form-text mt-2">
-                        Portal membagikan alamat ini ke aplikasi ponsel siswa, jadi harus alamat yang bisa dibuka
-                        <strong>dari ponsel siswa</strong>, lengkap dengan <code>http://</code> atau <code>https://</code>
-                        dan subfoldernya. Contoh untuk server lokal: <code>https://172.16.100.20/ujian-msja</code>.
-                    </div>
-
-                    <div class="small text-muted mt-2">
+                    <div class="small text-muted">
                         <i class="bi bi-info-circle me-1"></i>
-                        @if (filled($alamatAplikasi))
-                            Sedang dipakai: <strong class="font-monospace">{{ $alamatAplikasi }}</strong>.
-                        @else
-                            Belum diisi — portal memakai <code>UJIAN_URL</code> di .env-nya, atau mencari aplikasi ujian
-                            sendiri di server yang sama.
+                        Bila keduanya diisi, aplikasi siswa mencoba <strong>alamat lokal</strong> lebih dulu dan pindah
+                        sendiri ke <strong>alamat online</strong> bila tidak terjangkau — begitu pula sebaliknya, juga di
+                        tengah ujian, tanpa siswa harus masuk ulang. Alamat harus lengkap dengan <code>http://</code> atau
+                        <code>https://</code> dan subfoldernya.
+                        @if (blank($alamatAplikasi) && blank($alamatAplikasiLokal))
+                            <br>Belum diisi — portal memakai <code>UJIAN_URL</code> di .env-nya, atau mencari aplikasi
+                            ujian sendiri di server yang sama.
                         @endif
-                        Kosongkan lalu simpan untuk kembali ke cara itu. Aplikasi siswa memakai alamat baru saat dibuka berikutnya.
                     </div>
                 </div>
                 <div class="card-footer bg-transparent">

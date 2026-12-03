@@ -101,6 +101,11 @@ class UjianSiswaApiController extends Controller
             return response()->json(['pesan' => 'Ujian belum dimulai.'], 409);
         }
 
+        // Blokir pengawas: soal tidak dikirim sama sekali.
+        if ($peserta->diblokir()) {
+            return response()->json(['pesan' => $peserta->pesanBlokir(), 'diblokir' => true], 423);
+        }
+
         // Waktu habis sementara aplikasi tertutup — kumpulkan otomatis,
         // persis seperti yang dilakukan lembar ujian di peramban.
         if ($peserta->sisaWaktuDetik() <= 0) {
@@ -131,6 +136,15 @@ class UjianSiswaApiController extends Controller
             'soal_id' => 'required|integer',
             'ragu' => 'nullable|boolean',
         ]);
+
+        if ($peserta->diblokir()) {
+            return response()->json([
+                'ok' => false,
+                'diblokir' => true,
+                'pesan' => $peserta->pesanBlokir(),
+                'sisa_detik' => $peserta->sisaWaktuDetik(),
+            ], 423);
+        }
 
         // Lembar yang terkunci tetap menerima hitung mundur, tetapi tidak
         // menerima jawaban baru.
@@ -190,6 +204,9 @@ class UjianSiswaApiController extends Controller
             // ambangnya sendiri: tombol "Selesai" cukup mengikuti kabar ini.
             'boleh_kumpul' => $peserta->bolehKumpulkan(),
             'detik_tunggu_kumpul' => $peserta->detikMenungguKumpul(),
+            // Diblokir pengawas: aplikasi menutup lembar dan menampilkan pesannya.
+            'diblokir' => $peserta->diblokir(),
+            'pesan_blokir' => $peserta->diblokir() ? $peserta->pesanBlokir() : null,
             // Tanpa pencarian log: aplikasi ponsel tidak memakai "terakhir",
             // dan denyut inilah permintaan terbanyak selama ujian.
             'pengawasan' => $this->pengawasan->keadaan($peserta, rinci: false),

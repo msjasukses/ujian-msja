@@ -84,6 +84,9 @@ class PengerjaanUjianService
         if ($peserta->status === UjianPeserta::DIBATALKAN) {
             throw new \RuntimeException('Keikutsertaan Anda pada ujian ini dibatalkan. Hubungi pengawas.');
         }
+        if ($peserta->diblokir()) {
+            throw new \RuntimeException($peserta->pesanBlokir());
+        }
         if ($ujian->status !== Ujian::AKTIF) {
             throw new \RuntimeException('Ujian belum diaktifkan oleh pengawas.');
         }
@@ -179,7 +182,7 @@ class PengerjaanUjianService
      */
     public function simpanJawaban(UjianPeserta $peserta, int $soalId, mixed $jawaban, bool $ragu = false): bool
     {
-        if ($peserta->status !== UjianPeserta::MULAI || $peserta->sisaWaktuDetik() <= 0) {
+        if ($peserta->status !== UjianPeserta::MULAI || $peserta->sisaWaktuDetik() <= 0 || $peserta->diblokir()) {
             return false;
         }
 
@@ -268,6 +271,12 @@ class PengerjaanUjianService
      */
     public function selesaikanOlehSiswa(UjianPeserta $peserta): UjianPeserta
     {
+        // Peserta yang diblokir tidak mengumpulkan sendiri; pengawas yang
+        // memutuskan lewat "Kumpulkan paksa" atau membuka blokirnya.
+        if ($peserta->diblokir()) {
+            throw new \RuntimeException($peserta->pesanBlokir());
+        }
+
         if (! $peserta->bolehKumpulkan()) {
             throw new \RuntimeException($this->alasanBelumBolehKumpul($peserta));
         }

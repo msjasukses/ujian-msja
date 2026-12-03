@@ -206,6 +206,8 @@ class MonitoringController extends Controller
                 'reset_count' => $p->reset_count,
                 'pelanggaran' => (int) $p->pelanggaran,
                 'terkunci' => (bool) $p->dikunci_at,
+                'diblokir' => $p->diblokir(),
+                'alasan_blokir' => $p->alasan_blokir,
                 'login_ganda' => $p->login_ganda,
                 'login_ganda_ket' => $p->login_ganda_ket,
                 'melanggar' => $p->melanggar,
@@ -246,6 +248,48 @@ class MonitoringController extends Controller
         $this->pengawasan->bukaKunci($peserta, $r->input('alasan'));
 
         return back()->with('success', 'Kunci dibuka. Peserta dapat melanjutkan ujian.');
+    }
+
+    /**
+     * Blokir seorang peserta: ia tidak dapat memulai, melanjutkan, menyimpan
+     * jawaban, atau mengumpulkan sampai blokirnya dibuka. Layar siswa yang
+     * sedang terbuka ditutup paling lambat pada denyut berikutnya (±15 detik).
+     */
+    public function blokir(Request $r, Ujian $ujian, UjianPeserta $peserta)
+    {
+        abort_unless($peserta->ujian_id === $ujian->id, 404);
+
+        $data = $r->validate(['alasan' => 'nullable|string|max:255'], [], ['alasan' => 'Alasan']);
+
+        if ($peserta->diblokir()) {
+            return back()->with('error', 'Peserta ini sudah diblokir.');
+        }
+
+        if ($peserta->status === UjianPeserta::SELESAI) {
+            return back()->with('error', 'Peserta ini sudah selesai; tidak ada yang perlu diblokir.');
+        }
+
+        $this->pengawasan->blokir($peserta, $data['alasan'] ?? null, Pengguna::nama());
+
+        return back()->with('success', ($peserta->siswa->nama_siswa ?? 'Peserta').' diblokir dan tidak dapat melanjutkan ujian. '
+            .'Layar siswa ditutup dalam ±15 detik.');
+    }
+
+    /** Buka blokir peserta; ia dapat melanjutkan selama waktunya masih ada. */
+    public function bukaBlokir(Request $r, Ujian $ujian, UjianPeserta $peserta)
+    {
+        abort_unless($peserta->ujian_id === $ujian->id, 404);
+
+        $data = $r->validate(['alasan' => 'nullable|string|max:255'], [], ['alasan' => 'Alasan']);
+
+        if (! $peserta->diblokir()) {
+            return back()->with('error', 'Peserta ini sedang tidak diblokir.');
+        }
+
+        $this->pengawasan->bukaBlokir($peserta, $data['alasan'] ?? null, Pengguna::nama());
+
+        return back()->with('success', 'Blokir '.($peserta->siswa->nama_siswa ?? 'peserta').' dibuka. '
+            .'Peserta dapat melanjutkan ujian selama waktunya masih ada.');
     }
 
     /**
@@ -486,6 +530,7 @@ class MonitoringController extends Controller
             $p->reset_count,
             (int) $p->pelanggaran,
             $p->dikunci_at ? 'Terkunci' : '-',
+            $p->diblokir() ? 'Diblokir'.($p->alasan_blokir ? ': '.$p->alasan_blokir : '') : '-',
             $p->login_ganda,
             collect($p->rincian_pelanggaran)->map(fn ($x) => $x['label'].' '.$x['jumlah'].'x')->implode('; ') ?: '-',
         ]);
@@ -499,7 +544,7 @@ class MonitoringController extends Controller
             )
             ->header(['No', 'NISN', 'Nama Siswa', 'Kelas', 'Status', 'Mulai', 'Selesai',
                 'Butir Terjawab', 'Nilai', 'IP', 'Browser', 'Jml Reset',
-                'Jml Pelanggaran', 'Kunci', 'Login Ganda (kali)', 'Rincian Pelanggaran'])
+                'Jml Pelanggaran', 'Kunci', 'Blokir', 'Login Ganda (kali)', 'Rincian Pelanggaran'])
             ->rows($rows)
             ->unduh('monitoring-'.Str::slug($ujian->kode_ujian).'.xlsx');
     }
@@ -607,6 +652,7 @@ class MonitoringController extends Controller
             'selesai' => $peserta->where('status', UjianPeserta::SELESAI)->count(),
             'melanggar' => $peserta->filter(fn ($p) => $p->melanggar)->count(),
             'terkunci' => $peserta->filter(fn ($p) => (bool) $p->dikunci_at)->count(),
+            'diblokir' => $peserta->filter(fn ($p) => $p->diblokir())->count(),
             'login_ganda' => $peserta->filter(fn ($p) => $p->login_ganda > 0)->count(),
         ];
     }

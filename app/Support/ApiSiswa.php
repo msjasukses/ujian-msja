@@ -117,6 +117,10 @@ final class ApiSiswa
             // Menit tambahan dari pengawas (0 bila tidak ada); sisa_detik
             // di atas sudah memperhitungkannya.
             'tambahan_menit' => (int) $peserta->tambahan_menit,
+            // Diblokir pengawas: tombol mulai/lanjut disembunyikan aplikasi;
+            // server tetap menolak bila dipanggil juga.
+            'diblokir' => $peserta->diblokir(),
+            'pesan_blokir' => $peserta->diblokir() ? $peserta->pesanBlokir() : null,
             // Dua angka ini yang dipakai aplikasi untuk mematikan tombol
             // "Selesai" dan menampilkan hitungan kapan tombolnya terbuka.
             // Keputusannya tetap diperiksa ulang server saat tombol ditekan.

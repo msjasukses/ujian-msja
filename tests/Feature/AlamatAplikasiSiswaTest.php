@@ -56,6 +56,18 @@ class AlamatAplikasiSiswaTest extends TestCase
         $this->assertNull(Pengaturan::ambil(Pengaturan::ALAMAT_APLIKASI_SISWA));
     }
 
+    public function test_alamat_online_dan_lokal_disimpan_berdampingan(): void
+    {
+        $this->put('/pengaturan/alamat-aplikasi', [
+            'alamat_aplikasi' => 'https://cbt.sekolah.sch.id/',
+            'alamat_aplikasi_lokal' => 'https://172.16.100.20/ujian-msja',
+        ])->assertRedirect('/pengaturan')->assertSessionHas('success');
+
+        // Dua kunci inilah yang dibaca portal.
+        $this->assertSame('https://cbt.sekolah.sch.id', Pengaturan::ambil('alamat_aplikasi_siswa'));
+        $this->assertSame('https://172.16.100.20/ujian-msja', Pengaturan::ambil('alamat_aplikasi_siswa_lokal'));
+    }
+
     public function test_dikosongkan_kembali_ke_env_portal(): void
     {
         Pengaturan::simpan(Pengaturan::ALAMAT_APLIKASI_SISWA, 'https://172.16.100.20/ujian-msja');

@@ -540,6 +540,11 @@
             .then(function (data) {
                 memeriksaAkhir = false;
 
+                if (data && data.diblokir) {
+                    window.location.reload();
+                    return;
+                }
+
                 if (data && data.status === 'mulai' && data.sisa_detik > 0) {
                     selaraskanWaktu(data);
                     return;
@@ -920,6 +925,13 @@
                     // Denyut sekaligus menyelaraskan hitung mundur: tambahan
                     // waktu dari pengawas sampai paling lambat 15 detik.
                     return res.json().then(function (data) {
+                        // Diblokir pengawas: soal disembunyikan dan halaman
+                        // dimuat ulang — server mengalihkannya ke daftar ujian.
+                        if (data && data.diblokir) {
+                            document.body.innerHTML = '';
+                            window.location.reload();
+                            return;
+                        }
                         if (data && data.status === 'mulai' && ! memeriksaAkhir) selaraskanWaktu(data);
                     });
                 }

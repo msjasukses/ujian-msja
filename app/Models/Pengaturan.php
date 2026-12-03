@@ -17,12 +17,21 @@ class Pengaturan extends Model
     public const JENJANG = 'jenjang';
 
     /**
-     * Alamat aplikasi ujian yang dibagikan portal kepada aplikasi siswa, mis.
-     * "https://172.16.100.20/ujian-msja". Dibaca portal langsung dari tabel
-     * ini; kosong berarti portal memakai UJIAN_URL di .env-nya atau mencari
-     * sendiri di host yang sama.
+     * Alamat ONLINE (domain) aplikasi ujian yang dibagikan portal kepada
+     * aplikasi siswa, mis. "https://cbt.sekolah.sch.id". Dibaca portal
+     * langsung dari tabel ini; bila kedua alamat kosong, portal memakai
+     * UJIAN_URL di .env-nya atau mencari sendiri di host yang sama.
      */
     public const ALAMAT_APLIKASI_SISWA = 'alamat_aplikasi_siswa';
+
+    /**
+     * Alamat LOKAL (IP jaringan sekolah) server yang sama, mis.
+     * "https://172.16.100.20/ujian-msja" — dipakai saat ujian tanpa
+     * internet. Aplikasi siswa mencoba alamat lokal lebih dulu dan pindah ke
+     * alamat online bila tidak terjangkau, begitu pula sebaliknya. Sekolah
+     * yang memakai VPS cukup mengisi alamat online.
+     */
+    public const ALAMAT_APLIKASI_SISWA_LOKAL = 'alamat_aplikasi_siswa_lokal';
 
     protected $fillable = ['kunci', 'nilai'];
 

@@ -56,6 +56,8 @@ class UjianPeserta extends Model
         'reset_count',
         'pelanggaran',
         'dikunci_at',
+        'diblokir_at',
+        'alasan_blokir',
         'essay_dinilai',
         'ip_address',
         'browser',
@@ -69,6 +71,7 @@ class UjianPeserta extends Model
         'skor_essay' => 'decimal:2',
         'essay_dinilai' => 'boolean',
         'dikunci_at' => 'datetime',
+        'diblokir_at' => 'datetime',
         'tambahan_menit' => 'integer',
     ];
 
@@ -168,6 +171,20 @@ class UjianPeserta extends Model
         }
 
         return max(0, $this->sisaWaktuDetik() - $ambang * 60);
+    }
+
+    /** Peserta sedang diblokir pengawas dari ujian ini. */
+    public function diblokir(): bool
+    {
+        return $this->diblokir_at !== null;
+    }
+
+    /** Pesan untuk siswa yang diblokir, beserta alasannya bila ada. */
+    public function pesanBlokir(): string
+    {
+        return 'Anda diblokir pengawas dan tidak dapat melanjutkan ujian ini.'
+            .($this->alasan_blokir ? ' Alasan: '.$this->alasan_blokir.'.' : '')
+            .' Hubungi pengawas ruang.';
     }
 
     /** Lulus KKM ujian yang bersangkutan. */

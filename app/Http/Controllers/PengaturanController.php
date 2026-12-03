@@ -25,6 +25,7 @@ class PengaturanController extends Controller
             'tersimpan' => filled(Pengaturan::ambil(Pengaturan::JENJANG)),
             'jurusan' => Jurusan::orderBy('nama_jurusan')->get(),
             'alamatAplikasi' => Pengaturan::ambil(Pengaturan::ALAMAT_APLIKASI_SISWA),
+            'alamatAplikasiLokal' => Pengaturan::ambil(Pengaturan::ALAMAT_APLIKASI_SISWA_LOKAL),
             // Alamat yang sedang dipakai admin membuka halaman ini — tebakan
             // terbaik untuk alamat yang juga dipakai ponsel siswa.
             'alamatHalamanIni' => rtrim(url('/'), '/'),
@@ -58,20 +59,36 @@ class PengaturanController extends Controller
      */
     public function alamatAplikasi(Request $r)
     {
-        $r->merge(['alamat_aplikasi' => trim((string) $r->input('alamat_aplikasi'))]);
+        $r->merge([
+            'alamat_aplikasi' => trim((string) $r->input('alamat_aplikasi')),
+            'alamat_aplikasi_lokal' => trim((string) $r->input('alamat_aplikasi_lokal')),
+        ]);
 
+        $contoh = 'Alamat harus lengkap dengan http:// atau https://, misalnya ';
         $data = $r->validate([
             'alamat_aplikasi' => ['nullable', 'string', 'max:255', 'url:http,https'],
+            'alamat_aplikasi_lokal' => ['nullable', 'string', 'max:255', 'url:http,https'],
         ], [
-            'alamat_aplikasi.url' => 'Alamat harus lengkap dengan http:// atau https://, misalnya https://172.16.100.20/ujian-msja.',
-        ], ['alamat_aplikasi' => 'Alamat aplikasi ujian']);
+            'alamat_aplikasi.url' => $contoh.'https://cbt.sekolah.sch.id.',
+            'alamat_aplikasi_lokal.url' => $contoh.'https://172.16.100.20/ujian-msja.',
+        ], [
+            'alamat_aplikasi' => 'Alamat online',
+            'alamat_aplikasi_lokal' => 'Alamat lokal',
+        ]);
 
-        $alamat = filled($data['alamat_aplikasi']) ? rtrim($data['alamat_aplikasi'], '/') : null;
+        $online = filled($data['alamat_aplikasi']) ? rtrim($data['alamat_aplikasi'], '/') : null;
+        $lokal = filled($data['alamat_aplikasi_lokal']) ? rtrim($data['alamat_aplikasi_lokal'], '/') : null;
 
-        Pengaturan::simpan(Pengaturan::ALAMAT_APLIKASI_SISWA, $alamat);
+        Pengaturan::simpan(Pengaturan::ALAMAT_APLIKASI_SISWA, $online);
+        Pengaturan::simpan(Pengaturan::ALAMAT_APLIKASI_SISWA_LOKAL, $lokal);
 
-        return redirect()->route('pengaturan.index')->with('success', $alamat
-            ? "Alamat aplikasi ujian disimpan: {$alamat}. Aplikasi siswa memakainya saat dibuka berikutnya."
-            : 'Alamat aplikasi ujian dikosongkan. Portal kembali memakai UJIAN_URL di .env-nya atau mencarinya sendiri.');
+        $pesan = match (true) {
+            $online && $lokal => "Alamat disimpan. Aplikasi siswa memakai {$lokal} saat di jaringan sekolah, dan {$online} saat di luar.",
+            (bool) $online => "Alamat online disimpan: {$online}.",
+            (bool) $lokal => "Alamat lokal disimpan: {$lokal}. Tanpa alamat online, aplikasi hanya bisa dipakai di jaringan sekolah.",
+            default => 'Alamat dikosongkan. Portal kembali memakai UJIAN_URL di .env-nya atau mencarinya sendiri.',
+        };
+
+        return redirect()->route('pengaturan.index')->with('success', $pesan);
     }
 }

@@ -186,6 +186,35 @@ class PengawasanUjianService
     }
 
     /**
+     * Pengawas memblokir peserta: tidak boleh memulai, melanjutkan, menyimpan
+     * jawaban, maupun mengumpulkan sampai blokirnya dibuka. Jawaban yang
+     * sudah tersimpan tidak disentuh dan hitung mundurnya tetap berjalan.
+     */
+    public function blokir(UjianPeserta $peserta, ?string $alasan, string $oleh): void
+    {
+        $peserta->forceFill([
+            'diblokir_at' => now(),
+            'alasan_blokir' => $alasan ?: null,
+        ])->save();
+
+        UjianLog::catat($peserta->ujian_id, $peserta->id, 'diblokir',
+            trim('Oleh '.$oleh.($alasan ? ' — '.$alasan : '')));
+    }
+
+    /** Pengawas membuka blokir; peserta dapat melanjutkan bila waktunya masih ada. */
+    public function bukaBlokir(UjianPeserta $peserta, ?string $alasan, string $oleh): void
+    {
+        if (! $peserta->diblokir_at) {
+            return;
+        }
+
+        $peserta->forceFill(['diblokir_at' => null, 'alasan_blokir' => null])->save();
+
+        UjianLog::catat($peserta->ujian_id, $peserta->id, 'buka_blokir',
+            trim('Oleh '.$oleh.($alasan ? ' — '.$alasan : '')));
+    }
+
+    /**
      * Keadaan pengawasan seorang peserta, dipakai lembar ujian maupun respons
      * pelaporan pelanggaran.
      *
@@ -216,6 +245,9 @@ class PengawasanUjianService
             'pelanggaran' => $jumlah,
             'maks' => $maks,
             'terkunci' => (bool) $peserta->dikunci_at,
+            // Blokir pengawas: lembar ujian berhenti dan siswa dikeluarkan.
+            'diblokir' => $peserta->diblokir(),
+            'pesan_blokir' => $peserta->diblokir() ? $peserta->pesanBlokir() : null,
             // 0 berarti tanpa batas: lembar tidak pernah dikunci sendiri.
             'sisa' => $maks > 0 ? max(0, $maks - $jumlah) : 0,
             'terakhir' => $terakhir?->event,

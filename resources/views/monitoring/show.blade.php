@@ -215,6 +215,11 @@
                                                            'selesai' => 'text-bg-success', 'dibatalkan' => 'text-bg-danger'][$p->status] }}">
                                         {{ $p->status_label }}
                                     </span>
+                                    @if ($p->diblokir())
+                                        <div><span class="badge text-bg-dark" title="{{ $p->alasan_blokir ?: 'Diblokir pengawas' }}">
+                                            <i class="bi bi-slash-circle me-1"></i>Diblokir
+                                        </span></div>
+                                    @endif
                                 </td>
                                 <td class="text-center small">{{ $p->terjawab }} / {{ $jumlahButir }}</td>
                                 <td class="text-center small font-monospace">
@@ -267,6 +272,20 @@
                                                 <i class="bi bi-unlock"></i>
                                             </button>
                                         </form>
+                                    @endif
+                                    @if ($p->diblokir())
+                                        <form method="POST" action="{{ route('monitoring.buka-blokir', [$ujian, $p]) }}" class="d-inline"
+                                              data-konfirmasi="Buka blokir {{ $p->siswa->nama_siswa ?? 'siswa ini' }}? Peserta dapat melanjutkan ujian selama waktunya masih ada.">
+                                            @csrf
+                                            <button class="btn btn-sm btn-dark" title="Buka blokir">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                    @elseif (in_array($p->status, [UjianPeserta::TERDAFTAR, UjianPeserta::MULAI]))
+                                        <button type="button" class="btn btn-sm btn-outline-dark" title="Blokir siswa ini"
+                                                data-blokir="{{ $p->id }}" data-nama="{{ $p->siswa->nama_siswa ?? 'siswa ini' }}">
+                                            <i class="bi bi-slash-circle"></i>
+                                        </button>
                                     @endif
                                     @if (in_array($p->status, [UjianPeserta::TERDAFTAR, UjianPeserta::MULAI]))
                                         <button type="button" class="btn btn-sm btn-outline-primary" title="Tambah waktu siswa ini"
@@ -430,6 +449,37 @@
     </div>
 </div>
 
+{{-- Blokir satu siswa; alamat dan namanya diisi saat tombol di barisnya ditekan. --}}
+<div class="modal fade" id="modalBlokirPeserta" tabindex="-1" aria-labelledby="judulBlokirPeserta" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="#" class="modal-content" id="formBlokirPeserta">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title" id="judulBlokirPeserta"><i class="bi bi-slash-circle me-1"></i>Blokir Siswa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Blokir <strong id="namaBlokir">—</strong> dari ujian ini.
+                    <span class="small text-muted d-block">
+                        Siswa tidak dapat memulai, melanjutkan, menyimpan jawaban, maupun mengumpulkan sampai blokirnya dibuka.
+                        Layar ujian yang sedang terbuka ditutup dalam ±15 detik. Jawaban yang sudah tersimpan tidak dihapus,
+                        dan hitung mundurnya tetap berjalan.
+                    </span>
+                </p>
+                <div class="mb-0">
+                    <label class="form-label" for="blokirAlasan">Alasan <span class="text-muted small">(opsional, ditampilkan ke siswa)</span></label>
+                    <input type="text" class="form-control" id="blokirAlasan" name="alasan" maxlength="255" placeholder="mis. ketahuan menyontek">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-dark"><i class="bi bi-slash-circle me-1"></i>Blokir</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 {{-- Tambah waktu satu siswa; alamat dan namanya diisi saat tombol di barisnya ditekan. --}}
 <div class="modal fade" id="modalTambahWaktuPeserta" tabindex="-1" aria-labelledby="judulTambahWaktuPeserta" aria-hidden="true">
     <div class="modal-dialog">
@@ -498,6 +548,7 @@
     const polaBukaKunci = @json(route('monitoring.buka-kunci', [$ujian, '__PESERTA__']));
     const polaReset     = @json(route('monitoring.reset', [$ujian, '__PESERTA__']));
     const polaSelesai   = @json(route('monitoring.selesai', [$ujian, '__PESERTA__']));
+    const polaBukaBlokir = @json(route('monitoring.buka-blokir', [$ujian, '__PESERTA__']));
 
     /**
      * Nama siswa berasal dari Data Center dan masuk ke dalam HTML maupun ke
@@ -572,7 +623,8 @@
                     <td class="text-muted small">${i + 1}</td>
                     <td>${aman(p.nama)}<div class="small text-muted">${aman(p.nisn)}</div></td>
                     <td class="small">${aman(p.kelas)}</td>
-                    <td class="text-center"><span class="badge ${kelasStatus[p.status] || 'badge-soft'}">${aman(p.status_label)}</span></td>
+                    <td class="text-center"><span class="badge ${kelasStatus[p.status] || 'badge-soft'}">${aman(p.status_label)}</span>${p.diblokir
+                        ? `<div><span class="badge text-bg-dark" title="${aman(p.alasan_blokir || 'Diblokir pengawas')}"><i class="bi bi-slash-circle me-1"></i>Diblokir</span></div>` : ''}</td>
                     <td class="text-center small">${p.terjawab} / ${jumlahButir}</td>
                     <td class="text-center small font-monospace">${p.sisa_waktu}${p.tambahan_menit
                         ? `<div><span class="badge text-bg-info" title="Tambahan waktu dari pengawas">+${p.tambahan_menit} mnt</span></div>` : ''}</td>
@@ -616,6 +668,16 @@
             tombol.push(tombolAksi(polaBukaKunci, p, 'btn-danger', 'bi-unlock',
                 'Aktifkan kembali lembar terblokir',
                 `Aktifkan kembali lembar ${nama}? Hitungan pelanggarannya dinolkan dan peserta dapat melanjutkan ujian.`));
+        }
+
+        if (p.diblokir) {
+            tombol.push(tombolAksi(polaBukaBlokir, p, 'btn-dark', 'bi-check-circle',
+                'Buka blokir',
+                `Buka blokir ${nama}? Peserta dapat melanjutkan ujian selama waktunya masih ada.`));
+        } else if (p.status === 'mulai' || p.status === 'terdaftar') {
+            tombol.push(`<button type="button" class="btn btn-sm btn-outline-dark" title="Blokir siswa ini"
+                data-blokir="${p.id}" data-nama="${aman(nama)}">
+                <i class="bi bi-slash-circle"></i></button>`);
         }
 
         if (p.status === 'mulai' || p.status === 'terdaftar') {
@@ -703,6 +765,21 @@
         form.querySelector('[name=menit]').value = 0;
         form.querySelector('[name=alasan]').value = '';
         modalIzinkanUlang.show();
+    });
+
+    /* Tombol blokir per siswa — alasannya diisi di modal. */
+    const polaBlokir = @json(route('monitoring.blokir', [$ujian, '__PESERTA__']));
+    const modalBlokir = new bootstrap.Modal(document.getElementById('modalBlokirPeserta'));
+
+    document.addEventListener('click', function (e) {
+        const tombol = e.target.closest('[data-blokir]');
+        if (! tombol) return;
+
+        const form = document.getElementById('formBlokirPeserta');
+        form.action = polaBlokir.replace('__PESERTA__', tombol.dataset.blokir);
+        document.getElementById('namaBlokir').textContent = tombol.dataset.nama;
+        form.querySelector('[name=alasan]').value = '';
+        modalBlokir.show();
     });
 
     setInterval(segarkan, 15000);

@@ -75,7 +75,9 @@
                         <div class="flex-grow-1" style="min-width:15rem">
                             <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                                 <span class="h6 mb-0 fw-bold">{{ $p->ujian->nama_ujian }}</span>
-                                @if ($p->status === UjianPeserta::MULAI)
+                                @if ($p->diblokir())
+                                    <span class="badge text-bg-dark"><i class="bi bi-slash-circle me-1"></i>Diblokir pengawas</span>
+                                @elseif ($p->status === UjianPeserta::MULAI)
                                     <span class="pil pil-kuning">
                                         <i class="bi bi-hourglass-split"></i>
                                         Sisa {{ intdiv($p->sisaWaktuDetik(), 60) }} menit
@@ -90,10 +92,14 @@
                             </div>
                         </div>
 
-                        <a href="{{ route('siswa.ujian.konfirmasi', $p) }}" class="btn btn-ujian btn-lg px-4">
-                            {{ $p->status === UjianPeserta::MULAI ? 'Lanjutkan' : 'Mulai Ujian' }}
-                            <i class="bi bi-arrow-right ms-1"></i>
-                        </a>
+                        @if ($p->diblokir())
+                            <div class="small text-danger" style="max-width:20rem">{{ $p->pesanBlokir() }}</div>
+                        @else
+                            <a href="{{ route('siswa.ujian.konfirmasi', $p) }}" class="btn btn-ujian btn-lg px-4">
+                                {{ $p->status === UjianPeserta::MULAI ? 'Lanjutkan' : 'Mulai Ujian' }}
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        @endif
                     </div>
                 </div>
             @endforeach

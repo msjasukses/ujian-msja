@@ -50,6 +50,10 @@ class UjianSiswaController extends Controller
             return redirect()->route('siswa.ujian.hasil', $peserta);
         }
 
+        if ($peserta->diblokir()) {
+            return redirect()->route('siswa.ujian.index')->with('error', $peserta->pesanBlokir());
+        }
+
         return view('siswa.konfirmasi', [
             'peserta' => $peserta->load('ujian.paketSoal', 'ujian.mataPelajaran'),
             'jumlahButir' => $peserta->ujian->paketSoal->detail()->count(),
@@ -64,7 +68,11 @@ class UjianSiswaController extends Controller
         try {
             $this->pengerjaan->mulai($peserta, $r->input('token'));
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            // Yang diblokir tidak dikembalikan ke halaman konfirmasi, yang
+            // toh akan mengalihkannya lagi ke daftar ujian.
+            return $peserta->diblokir()
+                ? redirect()->route('siswa.ujian.index')->with('error', $e->getMessage())
+                : back()->with('error', $e->getMessage());
         }
 
         return redirect()->route('siswa.ujian.kerjakan', $peserta);
@@ -81,6 +89,11 @@ class UjianSiswaController extends Controller
 
         if ($peserta->status !== UjianPeserta::MULAI) {
             return redirect()->route('siswa.ujian.konfirmasi', $peserta);
+        }
+
+        // Blokir pengawas: lembar tidak ditampilkan sama sekali.
+        if ($peserta->diblokir()) {
+            return redirect()->route('siswa.ujian.index')->with('error', $peserta->pesanBlokir());
         }
 
         // Dijaga juga di sini, bukan hanya saat menekan "Mulai": lembar yang
@@ -130,6 +143,17 @@ class UjianSiswaController extends Controller
             'soal_id' => 'required|integer',
             'ragu' => 'nullable|boolean',
         ]);
+
+        // Blokir pengawas: jawaban ditolak; lembar ujian memuat ulang dirinya
+        // lalu dialihkan ke daftar ujian.
+        if ($peserta->diblokir()) {
+            return response()->json([
+                'ok' => false,
+                'diblokir' => true,
+                'pesan' => $peserta->pesanBlokir(),
+                'sisa_detik' => $peserta->sisaWaktuDetik(),
+            ], 423);
+        }
 
         // Lembar yang terkunci tetap menerima hitung mundur, tetapi tidak
         // menerima jawaban baru: kalau tidak, siswa masih bisa mengerjakan di

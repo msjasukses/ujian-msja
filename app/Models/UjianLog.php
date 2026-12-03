@@ -42,6 +42,8 @@ class UjianLog extends Model
         'sesi_ganda' => 'Akun masuk dari perangkat lain — sesi lama diakhiri',
         'tambah_waktu' => 'Waktu ujian ditambah pengawas',
         'izinkan_ulang' => 'Diizinkan mengerjakan ulang (jawaban tetap)',
+        'diblokir' => 'Diblokir pengawas — tidak boleh melanjutkan ujian',
+        'buka_blokir' => 'Blokir dibuka pengawas',
     ];
 
     public function ujian()
