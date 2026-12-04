@@ -27,6 +27,9 @@ class UjianLog extends Model
         'reset' => 'Direset pengawas',
         'token_salah' => 'Token salah',
         'tolak_non_exambro' => 'Ditolak: tidak memakai peramban ujian (ExamBro)',
+        'tolak_jaringan' => 'Ditolak: dibuka dari luar jaringan sekolah',
+        'perangkat_virtual' => 'Memakai HP cloud / emulator',
+        'perangkat_dicurigai' => 'Perangkat mencurigakan (perlu diperiksa)',
 
         // Pelanggaran yang dilaporkan lapisan pengawasan lembar ujian.
         'tab_baru' => 'Mencoba membuka tab / jendela baru',
@@ -65,7 +68,7 @@ class UjianLog extends Model
      * @var list<string>
      */
     public const PELANGGARAN = ['tab_baru', 'layar_terbelah', 'layar_mengambang', 'jendela_popup',
-        'keluar_aplikasi', 'hilang_fokus', 'keluar_layar_penuh', 'salin_tempel', 'dikunci'];
+        'keluar_aplikasi', 'hilang_fokus', 'keluar_layar_penuh', 'salin_tempel', 'perangkat_virtual', 'dikunci'];
 
     /**
      * Nama pendek tiap pelanggaran, untuk rincian di tabel monitoring. Nama
@@ -81,6 +84,7 @@ class UjianLog extends Model
         'keluar_aplikasi' => 'Keluar aplikasi',
         'hilang_fokus' => 'Hilang fokus',
         'keluar_layar_penuh' => 'Keluar layar penuh',
+        'perangkat_virtual' => 'HP cloud / emulator',
     ];
 
     public function getPelanggaranAttribute(): bool

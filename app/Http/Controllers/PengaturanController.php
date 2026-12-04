@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Jurusan;
 use App\Models\Pengaturan;
+use App\Support\JaringanUjian;
 use App\Support\Referensi;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -29,6 +30,13 @@ class PengaturanController extends Controller
             // Alamat yang sedang dipakai admin membuka halaman ini — tebakan
             // terbaik untuk alamat yang juga dipakai ponsel siswa.
             'alamatHalamanIni' => rtrim(url('/'), '/'),
+            'jaringanUjian' => implode("\n", JaringanUjian::daftar()),
+            'hpCloud' => Pengaturan::ambil(Pengaturan::HP_CLOUD, 'tolak'),
+            'ipSaya' => request()->ip(),
+            // Di balik Cloudflare atau proxy lain, semua siswa tampak datang
+            // dari alamat proxy yang sama — pembatasannya tidak berarti.
+            'lewatProxy' => request()->headers->has('CF-Connecting-IP')
+                || request()->headers->has('X-Forwarded-For'),
         ]);
     }
 
@@ -47,6 +55,30 @@ class PengaturanController extends Controller
         }
 
         return redirect()->route('pengaturan.index')->with('success', $pesan);
+    }
+
+    /** Pencegahan HP cloud: jaringan yang diizinkan dan sikap bila terdeteksi. */
+    public function keamananUjian(Request $r)
+    {
+        $data = $r->validate([
+            'hp_cloud' => ['required', Rule::in(['tolak', 'catat'])],
+            'jaringan_ujian' => ['nullable', 'string', 'max:2000', function ($atribut, $nilai, $gagal) {
+                foreach (JaringanUjian::urai((string) $nilai) as $j) {
+                    if (! JaringanUjian::sah($j)) {
+                        $gagal("\"{$j}\" bukan alamat IP atau rentang jaringan yang benar. Contoh: 103.10.20.30 atau 172.16.0.0/12.");
+                    }
+                }
+            }],
+        ]);
+
+        $jaringan = JaringanUjian::urai((string) ($data['jaringan_ujian'] ?? ''));
+
+        Pengaturan::simpan(Pengaturan::JARINGAN_UJIAN, $jaringan ? implode("\n", $jaringan) : null);
+        Pengaturan::simpan(Pengaturan::HP_CLOUD, $data['hp_cloud']);
+
+        return redirect()->route('pengaturan.index')->with('success', $jaringan
+            ? 'Disimpan. Ujian hanya bisa dibuka dari jaringan yang terdaftar.'
+            : 'Disimpan. Ujian masih bisa dibuka dari jaringan mana saja.');
     }
 
     /**

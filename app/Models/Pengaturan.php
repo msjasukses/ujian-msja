@@ -33,6 +33,16 @@ class Pengaturan extends Model
      */
     public const ALAMAT_APLIKASI_SISWA_LOKAL = 'alamat_aplikasi_siswa_lokal';
 
+    /** Jaringan asal yang boleh membuka ujian; kosong = dari mana saja. Lihat JaringanUjian. */
+    public const JARINGAN_UJIAN = 'jaringan_ujian';
+
+    /**
+     * Sikap terhadap HP cloud/emulator yang dikenali aplikasi siswa: "tolak"
+     * (bawaan) atau "catat" — ujian tetap terbuka, pengawas hanya diberi tahu.
+     * Yang kedua adalah jalan keluar bila ada HP asli yang salah dikenali.
+     */
+    public const HP_CLOUD = 'hp_cloud';
+
     protected $fillable = ['kunci', 'nilai'];
 
     public static function ambil(string $kunci, ?string $bawaan = null): ?string

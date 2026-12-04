@@ -8,6 +8,7 @@ use App\Models\Ujian;
 use App\Models\UjianJawaban;
 use App\Models\UjianLog;
 use App\Models\UjianPeserta;
+use App\Support\JaringanUjian;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -110,6 +111,13 @@ class PengerjaanUjianService
                 'Ujian ini hanya boleh dikerjakan lewat aplikasi ExamBro. '
                 .'Tutup peramban ini, buka ExamBro, lalu masuk kembali.'
             );
+        }
+
+        if (! JaringanUjian::diizinkan()) {
+            UjianLog::catat($ujian->id, $peserta->id, 'tolak_jaringan',
+                Str::limit((string) request()->userAgent(), 180));
+
+            throw new \RuntimeException(JaringanUjian::PESAN);
         }
 
         if ($ujian->token && $peserta->status === UjianPeserta::TERDAFTAR) {

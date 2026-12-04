@@ -95,6 +95,57 @@
                 </div>
             </div>
         </form>
+
+        <form method="POST" action="{{ route('pengaturan.keamanan-ujian') }}" class="mt-3">
+            @csrf @method('PUT')
+
+            <div class="card">
+                <div class="card-header"><i class="bi bi-shield-lock me-1"></i>Pencegahan HP Cloud &amp; Emulator</div>
+                <div class="card-body">
+                    <label for="jaringan_ujian" class="form-label fw-semibold mb-1">Jaringan yang boleh membuka ujian</label>
+                    <textarea name="jaringan_ujian" id="jaringan_ujian" rows="4"
+                              class="form-control font-monospace @error('jaringan_ujian') is-invalid @enderror"
+                              placeholder="Kosong = dari jaringan mana saja">{{ old('jaringan_ujian', $jaringanUjian) }}</textarea>
+                    @error('jaringan_ujian')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="tambahJaringan(@js([$ipSaya]))">
+                            + IP saya sekarang ({{ $ipSaya }})
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="tambahJaringan(@js(\App\Support\JaringanUjian::LOKAL))">
+                            + Semua IP lokal
+                        </button>
+                    </div>
+                    <div class="form-text">
+                        Satu alamat per baris. Isi dari komputer yang memakai <strong>Wi-Fi yang sama dengan siswa</strong>.
+                        Setelah diisi, siswa dengan data seluler tidak bisa membuka ujian, begitu pula HP cloud seperti Redfinger.
+                        Jawaban siswa yang jaringannya berpindah di tengah ujian tetap diterima.
+                    </div>
+                    @if ($lewatProxy)
+                        <div class="alert alert-warning small mt-2 mb-0">
+                            Server ini berada di balik proxy (misalnya Cloudflare), sehingga IP siswa mungkin tidak terbaca.
+                            Jangan mengisi daftar ini sebelum IP asli siswa diteruskan ke server.
+                        </div>
+                    @endif
+
+                    <label for="hp_cloud" class="form-label fw-semibold mt-3 mb-1">Bila aplikasi mengenali HP cloud / emulator</label>
+                    <select name="hp_cloud" id="hp_cloud" class="form-select">
+                        <option value="tolak" @selected(old('hp_cloud', $hpCloud) !== 'catat')>Tolak, dan laporkan ke pengawas</option>
+                        <option value="catat" @selected(old('hp_cloud', $hpCloud) === 'catat')>Izinkan, tetapi laporkan ke pengawas</option>
+                    </select>
+                    <div class="form-text">Pilih "Izinkan" bila ada HP asli siswa yang salah dikenali.</div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <button class="btn btn-primary"><i class="bi bi-save me-1"></i>Simpan Pencegahan</button>
+                </div>
+            </div>
+        </form>
+        <script>
+            function tambahJaringan(daftar) {
+                const k = document.getElementById('jaringan_ujian');
+                const ada = k.value.split(/[\s,;]+/).filter(Boolean);
+                k.value = [...new Set([...ada, ...daftar])].join('\n');
+            }
+        </script>
     </div>
 
     <div class="col-lg-5">

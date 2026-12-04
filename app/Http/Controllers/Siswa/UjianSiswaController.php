@@ -9,6 +9,7 @@ use App\Models\UjianLog;
 use App\Models\UjianPeserta;
 use App\Services\PengawasanUjianService;
 use App\Services\PengerjaanUjianService;
+use App\Support\JaringanUjian;
 use App\Support\Pengguna;
 use Illuminate\Http\Request;
 
@@ -102,6 +103,11 @@ class UjianSiswaController extends Controller
         if (! PengerjaanUjianService::bolehDenganPeramban($peserta->ujian)) {
             return redirect()->route('siswa.ujian.konfirmasi', $peserta)
                 ->with('error', 'Ujian ini hanya boleh dikerjakan lewat aplikasi ExamBro.');
+        }
+
+        if (! JaringanUjian::diizinkan()) {
+            return redirect()->route('siswa.ujian.konfirmasi', $peserta)
+                ->with('error', JaringanUjian::PESAN);
         }
 
         // Waktu habis sementara halaman ditutup — kumpulkan otomatis.

@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Pengaturan;
 use App\Models\Ujian;
 use App\Models\UjianLog;
 use App\Models\UjianPeserta;
 use App\Services\PengawasanUjianService;
 use App\Services\PengerjaanUjianService;
 use App\Support\ApiSiswa;
+use App\Support\JaringanUjian;
 use App\Support\Pengguna;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * Ruang ujian peserta versi aplikasi ponsel.
@@ -117,6 +120,12 @@ class UjianSiswaApiController extends Controller
             ], 409);
         }
 
+        // Dijaga juga di sini, bukan hanya saat "Mulai": lembar yang dimulai
+        // di sekolah tidak boleh dilanjutkan dari HP cloud.
+        if (! JaringanUjian::diizinkan()) {
+            return response()->json(['pesan' => JaringanUjian::PESAN], 403);
+        }
+
         $jawaban = $peserta->jawaban()->with('soal')->get();
 
         return response()->json([
@@ -213,6 +222,40 @@ class UjianSiswaApiController extends Controller
         ]);
     }
 
+    /**
+     * Hasil pemeriksaan perangkat oleh aplikasi, sebelum ujian dimulai.
+     *
+     * Aplikasi hanya melapor bila ada yang janggal. Keputusan menolaknya ada
+     * di sini supaya admin bisa melonggarkannya tanpa APK baru.
+     */
+    public function perangkat(Request $request, UjianPeserta $peserta)
+    {
+        $this->pastikanMilikSiswa($peserta);
+
+        $data = $request->validate([
+            'virtual' => 'required|boolean',
+            'temuan' => 'nullable|string|max:1000',
+        ]);
+
+        $virtual = $request->boolean('virtual');
+        $event = $virtual ? 'perangkat_virtual' : 'perangkat_dicurigai';
+
+        // Tombol "Mulai" yang ditekan berulang cukup tercatat sekali.
+        $sudah = UjianLog::where('ujian_peserta_id', $peserta->id)
+            ->where('event', $event)
+            ->where('created_at', '>=', now()->subMinutes(5))
+            ->exists();
+
+        if (! $sudah) {
+            UjianLog::catat($peserta->ujian_id, $peserta->id, $event,
+                Str::limit((string) ($data['temuan'] ?? ''), 240));
+        }
+
+        return response()->json([
+            'tolak' => $virtual && Pengaturan::ambil(Pengaturan::HP_CLOUD, 'tolak') !== 'catat',
+        ]);
+    }
+
     /** Catat peserta meninggalkan layar ujian. */
     public function keluar(Request $request, UjianPeserta $peserta)
     {
@@ -246,7 +289,8 @@ class UjianSiswaApiController extends Controller
         ]);
 
         // 'dikunci' hanya boleh lahir dari service, bukan dari kiriman klien.
-        abort_if($request->input('jenis') === 'dikunci', 422, 'Jenis pelanggaran tidak dikenal.');
+        // Begitu pula temuan perangkat: jalurnya sendiri, lihat perangkat().
+        abort_if(in_array($request->input('jenis'), ['dikunci', 'perangkat_virtual'], true), 422, 'Jenis pelanggaran tidak dikenal.');
 
         return response()->json($this->pengawasan->catat(
             $peserta,

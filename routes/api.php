@@ -38,6 +38,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('ujian', [UjianSiswaApiController::class, 'index']);
         Route::get('ujian/{peserta}', [UjianSiswaApiController::class, 'show']);
+        Route::post('ujian/{peserta}/perangkat', [UjianSiswaApiController::class, 'perangkat']);
         Route::post('ujian/{peserta}/mulai', [UjianSiswaApiController::class, 'mulai']);
         Route::get('ujian/{peserta}/lembar', [UjianSiswaApiController::class, 'lembar']);
         Route::post('ujian/{peserta}/jawaban', [UjianSiswaApiController::class, 'jawaban']);
