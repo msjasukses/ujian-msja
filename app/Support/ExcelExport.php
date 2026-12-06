@@ -37,6 +37,9 @@ class ExcelExport
 
     protected int $jumlahKolom = 0;
 
+    /** Baris terakhir yang diberi garis tabel; blok catatan di bawahnya tidak. */
+    protected ?int $barisAkhirTabel = null;
+
     public function __construct(string $namaSheet = 'Sheet1')
     {
         $this->book = new Spreadsheet;
@@ -133,6 +136,34 @@ class ExcelExport
         return $this;
     }
 
+    /**
+     * Blok keterangan di bawah tabel (mis. rumus perhitungan). Tiap baris
+     * digabung selebar tabel supaya teks panjang tidak melebarkan kolom A.
+     *
+     * @param  array<int, string>  $baris
+     */
+    public function catatan(string $judul, array $baris): self
+    {
+        $kolomAkhir = Coordinate::stringFromColumnIndex(max(1, $this->jumlahKolom));
+        $this->barisAkhirTabel ??= $this->baris - 1;
+        $this->baris++; // jarak dari tabel
+
+        foreach (array_merge([$judul], $baris) as $i => $teks) {
+            $sel = 'A'.$this->baris;
+            $this->sheet->setCellValueExplicit($sel, $teks, DataType::TYPE_STRING);
+            if ($this->jumlahKolom > 1) {
+                $this->sheet->mergeCells("{$sel}:{$kolomAkhir}{$this->baris}");
+            }
+            $font = $this->sheet->getStyle($sel)->getFont()->setSize(10);
+            if ($i === 0) {
+                $font->setBold(true)->setSize(11);
+            }
+            $this->baris++;
+        }
+
+        return $this;
+    }
+
     /** Satu baris kosong. */
     public function spasi(int $jumlah = 1): self
     {
@@ -154,7 +185,7 @@ class ExcelExport
         $kolomAkhir = Coordinate::stringFromColumnIndex(max(1, $this->jumlahKolom));
 
         if ($this->barisHeader !== null && $this->baris > $this->barisHeader) {
-            $range = "A{$this->barisHeader}:{$kolomAkhir}".($this->baris - 1);
+            $range = "A{$this->barisHeader}:{$kolomAkhir}".($this->barisAkhirTabel ?? $this->baris - 1);
             $this->sheet->getStyle($range)->getBorders()->getAllBorders()
                 ->setBorderStyle(Border::BORDER_THIN)
                 ->getColor()->setRGB('B7C3D4');

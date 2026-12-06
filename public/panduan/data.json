@@ -1,0 +1,674 @@
+{
+  "01-masuk-dashboard": {
+    "langkah": [
+      {
+        "teks": "Buka alamat aplikasi ujian di peramban. Halaman <b>Masuk</b> dipakai oleh semua pengguna: admin/operator, guru, dan siswa.",
+        "t": 6.137
+      },
+      {
+        "teks": "Isi <b>Email / NIP / NISN</b>. Admin & operator memakai email, guru memakai NIP, dan siswa memakai NISN.",
+        "t": 14.673
+      },
+      {
+        "teks": "Isi <b>Kata Sandi</b>. Guru dan siswa memakai kata sandi yang sama dengan aplikasi Data Center. Ikon mata menampilkan sandi yang diketik.",
+        "t": 22.092000000000002
+      },
+      {
+        "teks": "Tekan <b>Login</b>. Aplikasi mengenali perannya sendiri dan membuka halaman yang sesuai.",
+        "t": 31.557000000000002
+      },
+      {
+        "teks": "Inilah <b>Dashboard</b>. Kartu di atas merangkum jumlah topik, butir soal, paket soal, dan ujian yang sedang aktif.",
+        "t": 37.991
+      },
+      {
+        "teks": "<b>Ujian terdekat</b> menampilkan jadwal yang akan berlangsung, sedangkan <b>Komposisi bank soal</b> memperlihatkan sebaran jenis soal.",
+        "t": 46.090999999999994
+      },
+      {
+        "teks": "Di bagian bawah ada <b>Aktivitas login terakhir</b> untuk memantau siapa saja yang masuk ke aplikasi.",
+        "t": 55.004999999999995
+      },
+      {
+        "teks": "Menu di sisi kiri dikelompokkan sesuai alur kerja: <b>Penyusunan Soal → Pelaksanaan → Hasil & Laporan</b>, lalu Data Referensi dan Sistem.",
+        "t": 62.239999999999995
+      },
+      {
+        "teks": "Klik nama akun di pojok kanan atas untuk membuka <b>Profil Saya</b> atau untuk <b>Keluar</b>.",
+        "t": 71.767
+      },
+      {
+        "teks": "Di <b>Profil Saya</b> Anda dapat mengubah nama & email, mengganti kata sandi, dan melihat riwayat masuk akun sendiri.",
+        "t": 78.074
+      },
+      {
+        "teks": "Untuk mengganti sandi: isi kata sandi saat ini, kata sandi baru, ulangi, lalu tekan <b>Ubah kata sandi</b>.",
+        "t": 86.29899999999999
+      }
+    ],
+    "durasi": 99,
+    "peringatan": [],
+    "berkas": "01-masuk-dashboard.webm",
+    "direkam": "2026-12-06T12:24:30.057Z"
+  },
+  "02-topik": {
+    "langkah": [
+      {
+        "teks": "Buka menu <b>Topik</b>. Topik adalah materi atau kompetensi yang menjadi payung bagi butir-butir soal.",
+        "t": 7.351999999999999
+      },
+      {
+        "teks": "Daftar topik dapat disaring menurut <b>mata pelajaran</b>, <b>tingkat</b>, dan <b>sumber</b>. Kolom <b>Soal</b> menunjukkan berapa butir yang memakai topik itu.",
+        "t": 14.649000000000001
+      },
+      {
+        "teks": "Tekan <b>Tambah Topik</b> untuk membuat topik secara manual.",
+        "t": 24.241
+      },
+      {
+        "teks": "Isi <b>Kode</b> dan <b>Nama topik</b>. Kolom Elemen, CP, TP, ATP, dan Indikator/KKTP bersifat opsional sebagai pelengkap administrasi.",
+        "t": 29.533
+      },
+      {
+        "teks": "Tentukan <b>Penempatan</b>: mata pelajaran, tingkat kelas, semester, dan tahun ajaran. Topik nanti dipakai untuk menyaring soal.",
+        "t": 40.916999999999994
+      },
+      {
+        "teks": "Tekan <b>Simpan</b>. Topik baru langsung muncul di daftar.",
+        "t": 59.506
+      },
+      {
+        "teks": "Bila sekolah memakai aplikasi SIM Kurikulum, tekan <b>Sinkron CP-TP-ATP</b> untuk menarik pemetaan kurikulum menjadi topik secara otomatis.",
+        "t": 65.297
+      },
+      {
+        "teks": "Pilih mata pelajaran, tingkat, dan semester, lalu <b>Tampilkan</b> untuk melihat calon topik. Tekan <b>Jalankan Sinkron</b> untuk menyimpannya.",
+        "t": 74.88799999999999
+      },
+      {
+        "teks": "Kembali ke daftar, topik juga dapat diunduh dengan <b>Export Excel</b> atau dihapus beberapa sekaligus dengan mencentangnya lalu <b>Hapus terpilih</b>.",
+        "t": 84.292
+      }
+    ],
+    "durasi": 98,
+    "peringatan": [],
+    "berkas": "02-topik.webm",
+    "direkam": "2026-12-06T12:26:08.843Z"
+  },
+  "03-bank-soal": {
+    "langkah": [
+      {
+        "teks": "Buka menu <b>Bank Soal</b>. Semua butir soal dari semua jenis tersimpan di sini.",
+        "t": 7.047
+      },
+      {
+        "teks": "Saring soal menurut <b>pertanyaan</b>, <b>jenis</b>, <b>topik</b>, atau <b>mapel</b>. Tiap baris menampilkan kunci, bobot, dan tingkat kesukaran.",
+        "t": 14.944
+      },
+      {
+        "teks": "Tombol di atas tabel: <b>Import Word / Excel</b>, <b>Export Excel</b>, <b>Template Soal</b>, dan <b>Input Soal</b>. Kita mulai dengan Input Soal.",
+        "t": 23.601
+      },
+      {
+        "teks": "Pilih <b>Jenis Soal</b>. Formulir di bawahnya menyesuaikan: opsi jawaban untuk PG, pernyataan untuk benar/salah, rubrik untuk essay, atau pasangan untuk penjodohan.",
+        "t": 34.049
+      },
+      {
+        "teks": "Tulis <b>Pertanyaan</b> pada kotak penyunting. Tersedia papan simbol, rumus matematika, huruf Yunani, teks Arab, gambar, serta audio/video.",
+        "t": 45.056
+      },
+      {
+        "teks": "Isi teks setiap <b>Opsi Jawaban</b>. Tekan <b>Tambah opsi</b> bila perlu lebih dari empat pilihan.",
+        "t": 54.645999999999994
+      },
+      {
+        "teks": "Centang kotak di depan opsi yang benar sebagai <b>Kunci Jawaban</b>.",
+        "t": 66.804
+      },
+      {
+        "teks": "Tulis <b>Pembahasan</b> bila ingin siswa melihat penjelasan jawaban setelah ujian.",
+        "t": 71.994
+      },
+      {
+        "teks": "Atur <b>Penempatan & Atribut</b>: topik, mata pelajaran, tingkat kelas, bobot nilai, tingkat kesukaran, dan level kognitif.",
+        "t": 78.048
+      },
+      {
+        "teks": "Tekan <b>Simpan</b>, atau <b>Simpan & input soal berikutnya</b> untuk langsung menulis butir selanjutnya.",
+        "t": 108.407
+      },
+      {
+        "teks": "Butir baru masuk ke daftar. Ikon pada tiap baris dipakai untuk melihat, mengubah, menonaktifkan, atau menghapus soal; beberapa soal juga dapat <b>disalin</b> ke topik lain sekaligus.",
+        "t": 115.456
+      }
+    ],
+    "durasi": 132,
+    "peringatan": [],
+    "berkas": "03-bank-soal.webm",
+    "direkam": "2026-12-06T12:28:21.056Z"
+  },
+  "04-import-soal": {
+    "langkah": [
+      {
+        "teks": "Dari <b>Bank Soal</b>, tekan <b>Import Word / Excel</b>.",
+        "t": 7.365
+      },
+      {
+        "teks": "Pilih <b>Sumber berkas</b>: Word (.docx) untuk naskah soal biasa, atau Excel (.xlsx / .csv) untuk soal dalam bentuk tabel.",
+        "t": 11.994000000000002
+      },
+      {
+        "teks": "Unduh <b>Contoh</b> naskah Word atau <b>Template</b> Excel terlebih dahulu, lalu tulis soal mengikuti format pada contoh tersebut.",
+        "t": 20.526
+      },
+      {
+        "teks": "Panduan format ada di sisi kanan: penomoran soal, penulisan opsi A–E, penanda kunci, serta cara menulis soal essay, penjodohan, dan benar/salah.",
+        "t": 29.273
+      },
+      {
+        "teks": "Pilih <b>Berkas</b>, lalu tentukan <b>Topik</b>, <b>Mata pelajaran</b>, dan <b>Tingkat kelas</b> yang akan diberikan ke semua soal hasil import.",
+        "t": 39.604
+      },
+      {
+        "teks": "Tekan <b>Baca & Tampilkan Pratinjau</b>. Aplikasi menampilkan hasil pembacaan dan menandai butir yang formatnya keliru.",
+        "t": 48.201
+      },
+      {
+        "teks": "Periksa pratinjau. Bila sudah sesuai, tekan <b>Simpan</b> untuk memasukkan semua butir ke bank soal, atau <b>Batal</b> untuk mengulang.",
+        "t": 56.550999999999995
+      }
+    ],
+    "durasi": 70,
+    "peringatan": [],
+    "berkas": "04-import-soal.webm",
+    "direkam": "2026-12-06T13:15:24.843Z"
+  },
+  "05-paket-soal": {
+    "langkah": [
+      {
+        "teks": "Buka menu <b>Pemilihan Soal Diujikan</b>. Paket soal adalah kumpulan butir yang nanti dipasang ke jadwal ujian.",
+        "t": 7.601999999999999
+      },
+      {
+        "teks": "Daftar menunjukkan jumlah <b>butir</b> tiap paket dan berapa kali paket itu <b>dipakai ujian</b>. Tekan <b>Buat Paket</b>.",
+        "t": 15.457
+      },
+      {
+        "teks": "Isi <b>Nama paket</b> (kode dibuat otomatis), lalu pilih mata pelajaran, tingkat kelas, jenis ujian, dan semester.",
+        "t": 23.127000000000002
+      },
+      {
+        "teks": "<b>Pengacakan Bawaan</b>: centang Acak urutan soal dan Acak isi opsi agar setiap siswa mendapat susunan berbeda.",
+        "t": 48.916
+      },
+      {
+        "teks": "Tekan <b>Simpan & Pilih Soal</b>.",
+        "t": 56.827999999999996
+      },
+      {
+        "teks": "Halaman kelola terbagi dua: kiri <b>Soal dalam Paket</b>, kanan <b>Bank Soal Tersedia</b> yang dapat disaring menurut jenis, kesukaran, dan topik.",
+        "t": 63.224999999999994
+      },
+      {
+        "teks": "Centang soal yang diinginkan lalu tekan <b>Tambahkan yang dicentang</b>.",
+        "t": 72.816
+      },
+      {
+        "teks": "Atau gunakan <b>Ambil acak</b>: tentukan berapa soal mudah, sedang, dan sukar, lalu aplikasi memilihkannya secara acak.",
+        "t": 87.728
+      },
+      {
+        "teks": "Urutan dan <b>bobot</b> setiap butir dapat diubah langsung di tabel, lalu tekan <b>Simpan urutan & bobot</b>.",
+        "t": 96.077
+      },
+      {
+        "teks": "Tekan <b>Preview</b> untuk melihat tampilan paket seperti naskah ujian, atau <b>Export</b> untuk mengunduhnya.",
+        "t": 103.371
+      },
+      {
+        "teks": "Setelah paket lengkap, tekan <b>Jadwalkan ujian dengan paket ini</b> untuk lanjut ke Registrasi Ujian.",
+        "t": 110.731
+      }
+    ],
+    "durasi": 122,
+    "peringatan": [],
+    "berkas": "05-paket-soal.webm",
+    "direkam": "2026-12-06T12:31:38.283Z"
+  },
+  "06-registrasi-ujian": {
+    "langkah": [
+      {
+        "teks": "Buka menu <b>Registrasi Ujian</b>. Di sini semua jadwal ujian beserta token, jumlah peserta, dan statusnya ditampilkan.",
+        "t": 6.933
+      },
+      {
+        "teks": "Tekan <b>Registrasi Ujian</b> untuk membuat jadwal baru.",
+        "t": 15.285
+      },
+      {
+        "teks": "<b>Identitas Ujian</b>: isi nama ujian dan pilih <b>Paket soal</b>. Tombol <b>Preview soal</b> menampilkan isi paket yang dipilih.",
+        "t": 20.218
+      },
+      {
+        "teks": "<b>Status</b>: Draft untuk persiapan, <b>Aktif</b> agar ujian bisa dikerjakan siswa, dan Selesai untuk menutupnya.",
+        "t": 37.379999999999995
+      },
+      {
+        "teks": "<b>Waktu Pelaksanaan</b>: jendela waktu mulai–selesai ujian dibuka, serta <b>durasi</b> pengerjaan tiap siswa dalam menit.",
+        "t": 44.985
+      },
+      {
+        "teks": "<b>Peserta Ujian</b>: centang kelas yang ikut. Untuk kelas moving, pilih mode <b>Kelas moving</b> agar dapat memilih siswa lintas kelas.",
+        "t": 53.084999999999994
+      },
+      {
+        "teks": "<b>Aturan Ujian</b>: isi <b>Token</b> yang akan dibacakan pengawas, <b>KKM</b>, serta pilihan acak soal/opsi dan tampilkan nilai ke siswa.",
+        "t": 62.052
+      },
+      {
+        "teks": "<b>Proteksi Kecurangan</b>: proteksi ketat mewajibkan layar penuh dan mencatat siswa yang berpindah tab; lembar dapat dikunci setelah sejumlah pelanggaran, atau diwajibkan lewat ExamBro.",
+        "t": 70.711
+      },
+      {
+        "teks": "Tekan <b>Simpan</b>. Peserta dari kelas yang dipilih terdaftar otomatis.",
+        "t": 81.716
+      },
+      {
+        "teks": "Buka daftar peserta sebuah ujian untuk melihat NISN, kelas, nomor peserta, status, dan nilai tiap siswa.",
+        "t": 87.743
+      },
+      {
+        "teks": "Dari sini Anda dapat membuat <b>Token baru</b>, <b>Ubah status</b>, <b>Tambah Peserta</b>, <b>Sinkron Peserta</b> dengan data kelas terbaru, <b>Export Daftar Hadir</b>, dan <b>Cetak Kartu Peserta</b>.",
+        "t": 95.596
+      }
+    ],
+    "durasi": 111,
+    "peringatan": [],
+    "berkas": "06-registrasi-ujian.webm",
+    "direkam": "2026-12-06T12:33:30.316Z"
+  },
+  "07-kartu-peserta": {
+    "langkah": [
+      {
+        "teks": "Buka menu <b>Kartu Peserta</b>.",
+        "t": 7.455
+      },
+      {
+        "teks": "Pilih satu atau beberapa <b>Jadwal ujian</b>. Satu kartu akan memuat seluruh jadwal terpilih yang diikuti siswa tersebut.",
+        "t": 17.133
+      },
+      {
+        "teks": "Pilih <b>Kelas</b> dan isi <b>Nama kegiatan</b> yang tercetak di kop kartu, misalnya \"Penilaian Akhir Semester\".",
+        "t": 25.607
+      },
+      {
+        "teks": "Tekan <b>Tampilkan</b> untuk melihat pratinjau kartu.",
+        "t": 36.293
+      },
+      {
+        "teks": "Kartu memuat logo & kop sekolah, identitas siswa, nomor peserta, akun login, jadwal ujian, serta tanda tangan kepala sekolah.",
+        "t": 41.483999999999995
+      },
+      {
+        "teks": "Tekan <b>Cetak Kartu</b>. Gunakan kertas A4; beberapa kartu tercetak dalam satu halaman.",
+        "t": 50.64
+      }
+    ],
+    "durasi": 61,
+    "peringatan": [],
+    "berkas": "07-kartu-peserta.webm",
+    "direkam": "2026-12-06T12:34:32.037Z"
+  },
+  "08-monitoring": {
+    "langkah": [
+      {
+        "teks": "Buka menu <b>Monitoring Ujian</b>. Daftar memperlihatkan jumlah peserta terdaftar, sedang mengerjakan, selesai, dan yang melanggar.",
+        "t": 7.17
+      },
+      {
+        "teks": "Tekan <b>Pantau</b> pada ujian yang sedang berlangsung.",
+        "t": 16.268
+      },
+      {
+        "teks": "Tabel peserta diperbarui otomatis: status, jumlah soal terjawab, <b>sisa waktu</b>, nilai sementara, jumlah <b>pelanggaran</b>, dan perangkat yang dipakai.",
+        "t": 21.301000000000002
+      },
+      {
+        "teks": "Saring peserta menurut nama, <b>status</b> (belum mulai, sedang mengerjakan, selesai, melanggar), atau kelas.",
+        "t": 31.447
+      },
+      {
+        "teks": "Kolom <b>Aksi</b> berisi tindakan per siswa: tambah waktu, izinkan ulang, buka kunci, blokir, reset, atau kumpulkan paksa lembar jawabannya.",
+        "t": 39.824
+      },
+      {
+        "teks": "<b>Tambah Waktu</b> memberi menit tambahan untuk semua siswa — misalnya saat listrik padam. Alasannya tercatat di Jejak Aktivitas.",
+        "t": 49.471999999999994
+      },
+      {
+        "teks": "Tombol lain di atas: <b>Izinkan Ulang Semua</b>, <b>Kumpulkan Semua</b> untuk menutup ujian, dan <b>Export</b> rekap pengawasan.",
+        "t": 61.872
+      },
+      {
+        "teks": "<b>Jejak Aktivitas</b> mencatat kapan siswa mulai, keluar dari layar penuh, berpindah tab, hingga mengumpulkan.",
+        "t": 69.91
+      }
+    ],
+    "durasi": 83,
+    "peringatan": [],
+    "berkas": "08-monitoring.webm",
+    "direkam": "2026-12-06T12:35:55.150Z"
+  },
+  "09-ujian-siswa": {
+    "langkah": [
+      {
+        "teks": "Siswa membuka alamat aplikasi dan login memakai <b>NISN</b> serta kata sandi Data Center.",
+        "t": 7.224
+      },
+      {
+        "teks": "Halaman <b>Ujian Saya</b> menampilkan ujian yang bisa dikerjakan sekarang, sisa waktu jendela ujian, dan ujian yang sudah selesai.",
+        "t": 20.499000000000002
+      },
+      {
+        "teks": "Tekan <b>Mulai Ujian</b> pada ujian yang dituju.",
+        "t": 29.531000000000002
+      },
+      {
+        "teks": "Baca ketentuan ujian, lalu masukkan <b>Token ujian</b> yang dibacakan pengawas di ruang ujian.",
+        "t": 34.598
+      },
+      {
+        "teks": "Tekan <b>Mulai Ujian Sekarang</b>. Hitung mundur berjalan sejak tombol ini ditekan.",
+        "t": 41.401999999999994
+      },
+      {
+        "teks": "Pilih jawaban dengan mengklik opsinya. Jawaban <b>tersimpan otomatis</b> setiap kali dipilih atau diketik.",
+        "t": 47.523999999999994
+      },
+      {
+        "teks": "Belum yakin? Nyalakan <b>Ragu-ragu</b>. Nomor soal akan bertanda kuning di panel navigasi.",
+        "t": 55.071
+      },
+      {
+        "teks": "Tekan <b>Berikutnya</b> atau klik nomor pada <b>Navigasi Soal</b> untuk berpindah soal.",
+        "t": 61.644999999999996
+      },
+      {
+        "teks": "Panel kanan memperlihatkan <b>sisa waktu</b>, kemajuan pengerjaan, dan warna nomor soal: biru sudah dijawab, putih belum, kuning ragu-ragu.",
+        "t": 72.434
+      },
+      {
+        "teks": "Setelah semua soal terjawab, tekan <b>Selesai & Kumpulkan</b> lalu konfirmasi. Lembar yang sudah dikumpulkan tidak bisa diubah lagi.",
+        "t": 82.02
+      },
+      {
+        "teks": "Bila guru mengizinkan, siswa langsung melihat <b>nilainya</b>; pembahasan terbuka setelah jendela ujian berakhir. Tekan nama akun di kanan atas untuk <b>Keluar</b>.",
+        "t": 94.086
+      }
+    ],
+    "durasi": 109,
+    "peringatan": [],
+    "berkas": "09-ujian-siswa.webm",
+    "direkam": "2026-12-06T12:37:45.195Z"
+  },
+  "10-daftar-nilai": {
+    "langkah": [
+      {
+        "teks": "Buka <b>Hasil & Laporan Ujian → Daftar Nilai</b>. Kolom <b>Essay belum dinilai</b> mengingatkan lembar yang masih menunggu koreksi guru.",
+        "t": 6.946
+      },
+      {
+        "teks": "Tekan <b>Buka</b> pada ujian yang ingin dilihat.",
+        "t": 15.917000000000002
+      },
+      {
+        "teks": "Tabel menampilkan jumlah jawaban Benar, Salah, Kosong, nilai objektif, nilai essay, <b>nilai akhir</b>, dan ketuntasan terhadap KKM.",
+        "t": 20.971
+      },
+      {
+        "teks": "Klik nama siswa untuk membuka lembar jawabannya butir demi butir.",
+        "t": 30.125
+      },
+      {
+        "teks": "Untuk soal <b>essay</b>, baca jawaban siswa, bandingkan dengan jawaban model, lalu isi skornya dan simpan. Nilai akhir dihitung ulang otomatis.",
+        "t": 35.562
+      },
+      {
+        "teks": "Kembali ke daftar nilai: <b>Koreksi Ulang</b> menghitung ulang semua nilai bila kunci jawaban diperbaiki; <b>Export Excel</b> mengunduh rekap nilai.",
+        "t": 45.4
+      }
+    ],
+    "durasi": 61,
+    "peringatan": [],
+    "berkas": "10-daftar-nilai.webm",
+    "direkam": "2026-12-06T13:16:25.954Z"
+  },
+  "11-statistik": {
+    "langkah": [
+      {
+        "teks": "Buka <b>Hasil & Laporan Ujian → Statistik</b>, lalu pilih ujian.",
+        "t": 9.974
+      },
+      {
+        "teks": "<b>Distribusi Nilai</b> memperlihatkan sebaran nilai siswa dalam bentuk grafik.",
+        "t": 22.877000000000002
+      },
+      {
+        "teks": "<b>Ukuran Statistik</b>: rata-rata, nilai tertinggi & terendah, simpangan baku, serta persentase ketuntasan.",
+        "t": 28.744
+      },
+      {
+        "teks": "<b>Perbandingan Antar Kelas</b> membantu melihat kelas mana yang perlu perhatian lebih.",
+        "t": 36.41
+      },
+      {
+        "teks": "Saring per <b>Kelas</b> bila perlu, dan tekan <b>Export Excel</b> untuk mengunduh laporan statistik.",
+        "t": 42.775
+      }
+    ],
+    "durasi": 54,
+    "peringatan": [],
+    "berkas": "11-statistik.webm",
+    "direkam": "2026-12-06T12:39:40.458Z"
+  },
+  "12-analisis-butir": {
+    "langkah": [
+      {
+        "teks": "Buka <b>Hasil & Laporan Ujian → Analisis Butir</b>, lalu pilih ujian yang sudah selesai.",
+        "t": 6.705
+      },
+      {
+        "teks": "Untuk setiap butir ditampilkan jumlah yang menjawab benar, <b>P</b> (tingkat kesukaran) beserta kategorinya, dan <b>D</b> (daya pembeda).",
+        "t": 22.081
+      },
+      {
+        "teks": "Kolom <b>Keputusan</b> memberi saran: soal diterima, diperbaiki, atau dibuang. Butir dengan daya pembeda negatif patut diperiksa kuncinya.",
+        "t": 31.111
+      },
+      {
+        "teks": "Di bawah tiap butir pilihan ganda tampil <b>sebaran opsi</b>: berapa siswa memilih setiap opsi dan apakah pengecoh berfungsi.",
+        "t": 40.64
+      },
+      {
+        "teks": "Tekan <b>Export Excel</b> untuk menyimpan hasil analisis sebagai arsip administrasi.",
+        "t": 49.36
+      }
+    ],
+    "durasi": 60,
+    "peringatan": [],
+    "berkas": "12-analisis-butir.webm",
+    "direkam": "2026-12-06T12:40:41.312Z"
+  },
+  "13-remidial": {
+    "langkah": [
+      {
+        "teks": "Buka <b>Hasil & Laporan Ujian → Remidial</b> dan pilih ujian. Yang tampil hanya siswa dengan nilai di bawah KKM.",
+        "t": 7.819999999999999
+      },
+      {
+        "teks": "<b>Rencanakan Remidial</b>: pilih bentuknya (tes ulang, pembelajaran ulang, tutor sebaya, atau tugas individu), tanggal, dan keterangan.",
+        "t": 21.953
+      },
+      {
+        "teks": "Centang siswa yang akan diremidi — kolom <b>Selisih KKM</b> membantu menentukan prioritas — lalu tekan <b>Simpan Rencana untuk Siswa Terpilih</b>.",
+        "t": 31.889
+      },
+      {
+        "teks": "<b>Catat Hasil Remidial</b>: isi nilai akhir setiap siswa setelah remidial lalu tekan <b>Simpan Nilai Akhir</b>.",
+        "t": 44.538999999999994
+      },
+      {
+        "teks": "Untuk remidial berbentuk tes, gunakan <b>Buat Jadwal Ujian Remidial</b>: tentukan waktu dan paket soalnya, pesertanya otomatis siswa yang belum tuntas.",
+        "t": 52.102
+      }
+    ],
+    "durasi": 67,
+    "peringatan": [],
+    "berkas": "13-remidial.webm",
+    "direkam": "2026-12-06T12:41:49.551Z"
+  },
+  "14-pengayaan": {
+    "langkah": [
+      {
+        "teks": "Buka <b>Hasil & Laporan Ujian → Pengayaan</b> dan pilih ujian. Yang tampil adalah siswa yang sudah mencapai KKM.",
+        "t": 8.950000000000001
+      },
+      {
+        "teks": "Pilih <b>Bentuk pengayaan</b>, tanggal, dan keterangan, lalu centang siswa dan tekan <b>Simpan Rencana untuk Siswa Terpilih</b>.",
+        "t": 21.299
+      },
+      {
+        "teks": "Setelah kegiatan, isi nilainya di <b>Catat Hasil Pengayaan</b> dan tekan <b>Simpan Nilai Akhir</b>. Rekap dapat diunduh lewat <b>Export Excel</b>.",
+        "t": 29.772000000000002
+      }
+    ],
+    "durasi": 43,
+    "peringatan": [],
+    "berkas": "14-pengayaan.webm",
+    "direkam": "2026-12-06T12:42:33.841Z"
+  },
+  "15-data-referensi": {
+    "langkah": [
+      {
+        "teks": "Menu <b>Data Center</b> berisi data induk sekolah. Data ini <b>hanya dibaca</b> — perubahan dilakukan di aplikasi Data Center.",
+        "t": 7.447
+      },
+      {
+        "teks": "<b>Data Siswa</b>: dapat dicari dan disaring menurut kelas, jenis kelamin, dan status, lalu diunduh dengan Export Excel.",
+        "t": 15.798
+      },
+      {
+        "teks": "<b>Data Guru</b>: NIP, mata pelajaran, jabatan, dan status kepegawaian. NIP inilah yang dipakai guru untuk login.",
+        "t": 24.208000000000002
+      },
+      {
+        "teks": "Submenu lainnya: <b>Wali Kelas</b>, <b>Guru Mapel</b>, <b>Mata Pelajaran</b>, <b>Tingkat Kelas</b>, dan <b>Tahun Ajaran</b>. Tahun ajaran aktif menentukan data yang tampil di seluruh aplikasi.",
+        "t": 32.187
+      }
+    ],
+    "durasi": 48,
+    "peringatan": [],
+    "berkas": "15-data-referensi.webm",
+    "direkam": "2026-12-06T12:43:22.567Z"
+  },
+  "16-pengguna": {
+    "langkah": [
+      {
+        "teks": "Buka menu <b>Pengguna</b>. Menu ini khusus admin untuk mengelola akun <b>admin</b> dan <b>operator</b>. Akun guru & siswa berasal dari Data Center.",
+        "t": 7.497
+      },
+      {
+        "teks": "Tekan <b>Tambah Pengguna</b>.",
+        "t": 16.716
+      },
+      {
+        "teks": "Isi <b>Nama</b>, <b>Email</b>, pilih <b>Peran</b>, lalu buat kata sandi dan ulangi. Hapus centang <b>Akun aktif</b> untuk menonaktifkan akun tanpa menghapusnya.",
+        "t": 21.68
+      },
+      {
+        "teks": "Tekan <b>Simpan</b>. Akun baru siap dipakai login.",
+        "t": 35.739999999999995
+      }
+    ],
+    "durasi": 48,
+    "peringatan": [],
+    "berkas": "16-pengguna.webm",
+    "direkam": "2026-12-06T12:44:10.567Z"
+  },
+  "17-log-login": {
+    "langkah": [
+      {
+        "teks": "Buka menu <b>Log Login</b>. Semua percobaan masuk admin, guru, dan siswa tercatat di sini.",
+        "t": 7.155
+      },
+      {
+        "teks": "<b>Akun Terblokir Sementara</b> menampilkan akun yang terkunci karena terlalu banyak salah sandi. Tekan <b>Buka blokir</b> agar siswa bisa langsung login lagi.",
+        "t": 15.74
+      },
+      {
+        "teks": "<b>Riwayat Login</b> dapat disaring menurut username, peran, hasil, peramban ujian, <b>login ganda</b>, dan rentang tanggal.",
+        "t": 26.133
+      },
+      {
+        "teks": "Setiap baris mencatat waktu, IP, perangkat, peramban/OS, dan percobaan ke berapa. <b>Bersihkan Log Lama</b> menghapus log sebelum tanggal tertentu.",
+        "t": 34.358999999999995
+      }
+    ],
+    "durasi": 48,
+    "peringatan": [],
+    "berkas": "17-log-login.webm",
+    "direkam": "2026-12-06T12:44:59.289Z"
+  },
+  "18-pengaturan": {
+    "langkah": [
+      {
+        "teks": "Buka menu <b>Pengaturan</b>. Setelan di sini berlaku untuk seluruh pengguna.",
+        "t": 6.346
+      },
+      {
+        "teks": "<b>Jenjang Sekolah</b>: SD, SMP, SMA, atau SMK. Jenjang menentukan istilah dan pilihan kelas yang dipakai aplikasi.",
+        "t": 12.142000000000001
+      },
+      {
+        "teks": "<b>Alamat Aplikasi Ujian</b>: isi alamat online (domain) dan alamat lokal (IP jaringan sekolah) yang dipakai aplikasi siswa/ExamBro untuk terhubung.",
+        "t": 20.244
+      },
+      {
+        "teks": "<b>Pencegahan HP Cloud & Emulator</b>: batasi jaringan yang boleh membuka ujian dan tentukan tindakan bila terdeteksi emulator.",
+        "t": 30.391000000000002
+      }
+    ],
+    "durasi": 44,
+    "peringatan": [],
+    "berkas": "18-pengaturan.webm",
+    "direkam": "2026-12-06T12:45:43.693Z"
+  },
+  "19-kinerja-cadangan": {
+    "langkah": [
+      {
+        "teks": "Buka <b>Kinerja & Cache</b>. Pilih penyimpan <b>tembolok</b> dan <b>sesi login</b>: Database (bawaan) atau Redis untuk ujian dengan banyak peserta sekaligus.",
+        "t": 7.396
+      },
+      {
+        "teks": "Bila memilih Redis, isi alamat, porta, dan kata sandinya, lalu tekan <b>Uji koneksi</b> sebelum <b>Simpan</b>.",
+        "t": 17.237000000000002
+      },
+      {
+        "teks": "Buka <b>Cadangan & Pemulihan</b>. Tekan <b>Buat Cadangan Sekarang</b> untuk membackup seluruh data ujian — bisa sekaligus gambar & audio/video soal.",
+        "t": 24.593
+      },
+      {
+        "teks": "Cadangan tersimpan di <b>Daftar Cadangan</b> dan dapat diunduh, dipulihkan, atau dihapus. Berkas cadangan dari server lain dapat dimasukkan lewat <b>Unggah & Periksa</b>.",
+        "t": 34.303999999999995
+      },
+      {
+        "teks": "Buatlah cadangan secara rutin, terutama sebelum dan sesudah masa ujian.",
+        "t": 45.309
+      }
+    ],
+    "durasi": 56,
+    "peringatan": [],
+    "berkas": "19-kinerja-cadangan.webm",
+    "direkam": "2026-12-06T12:46:40.378Z"
+  }
+}

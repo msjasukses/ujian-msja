@@ -134,6 +134,15 @@
             @endif
         @endif
 
+        {{-- Panduan video dibangun oleh tools/panduan ke public/panduan; menu
+             hanya muncul bila halamannya memang ikut terpasang. --}}
+        @if (file_exists(public_path('panduan/index.html')))
+            <div class="menu-group-title">Bantuan</div>
+            <a class="nav-link px-3 py-2" href="{{ asset('panduan/index.html') }}" target="_blank" rel="noopener">
+                <i class="bi bi-play-circle me-2"></i>Panduan Video
+            </a>
+        @endif
+
         <div class="py-3"></div>
     </nav>
 </div>

@@ -147,13 +147,15 @@ class NilaiController extends Controller
         });
 
         $nilai = $peserta->where('status', UjianPeserta::SELESAI)->pluck('nilai')->map(fn ($n) => (float) $n);
+        $totalBobot = round($ujian->total_bobot, 2);
 
         return ExcelExport::make('Daftar Nilai')
             ->judul(
                 'DAFTAR NILAI UJIAN',
                 $sekolah?->nama_sekolah ?? '',
                 $ujian->nama_ujian.' ('.$ujian->kode_ujian.')',
-                'Mata Pelajaran: '.($ujian->mataPelajaran->nama_mapel ?? '-').'   |   KKM: '.$kkm,
+                'Mata Pelajaran: '.($ujian->mataPelajaran->nama_mapel ?? '-').'   |   KKM: '.$kkm
+                    .'   |   Total Bobot: '.$totalBobot,
                 'Pelaksanaan: '.$ujian->waktu_mulai->format('d/m/Y H:i')
             )
             ->header(['No', 'NISN', 'Nama Siswa', 'L/P', 'Kelas', 'Status', 'Benar', 'Salah', 'Kosong',
@@ -169,6 +171,17 @@ class NilaiController extends Controller
             ->ringkasan(['', '', 'TUNTAS / BELUM', '', '', '', '', '', '', '', '',
                 $nilai->filter(fn ($v) => $v >= $kkm)->count().' / '.$nilai->filter(fn ($v) => $v < $kkm)->count(),
                 '', '', ''])
+            ->catatan('RUMUS PERHITUNGAN NILAI', [
+                'Nilai = (Skor Objektif + Skor Essay) ÷ Total Bobot × 100   (dibulatkan 2 desimal, maksimal 100)',
+                'Total Bobot = jumlah bobot seluruh butir soal di paket ujian ini = '.$totalBobot.'.',
+                'Skor Objektif = jumlah skor butir yang dikoreksi otomatis:',
+                '   • PG / Benar-Salah: benar = bobot butir, salah atau kosong = 0.',
+                '   • PG Kompleks: bobot × (pilihan tepat − pilihan salah) ÷ jumlah kunci, minimal 0.',
+                '   • Penjodohan / Benar-Salah Kompleks: bobot × (pasangan/pernyataan tepat ÷ jumlah pasangan/pernyataan).',
+                'Skor Essay = jumlah skor yang diberikan guru, tiap butir 0 sampai bobot butir tersebut.',
+                'Benar / Salah / Kosong = jumlah butir; essay dihitung benar bila skornya ≥ 75% bobot (hanya statistik, tidak memengaruhi nilai).',
+                'Ketuntasan: Tuntas bila Nilai ≥ KKM ('.$kkm.'), selain itu Belum Tuntas.',
+            ])
             ->unduh('daftar-nilai-'.Str::slug($ujian->kode_ujian).'.xlsx');
     }
 

@@ -4,8 +4,21 @@
         {
             "name": "ujian",
             "runtimeExecutable": "C:\\laragon\\bin\\php\\php-8.3.31-Win32-vs16-x64\\php.exe",
-            "runtimeArgs": ["artisan", "serve", "--host=127.0.0.1", "--port=8123"],
+            "runtimeArgs": [
+                "artisan",
+                "serve",
+                "--host=127.0.0.1",
+                "--port=8123"
+            ],
             "port": 8123
+        },
+        {
+            "name": "ujian-panduan",
+            "runtimeExecutable": "node",
+            "runtimeArgs": [
+                "tools/panduan/serve.mjs"
+            ],
+            "port": 8077
         }
     ]
 }

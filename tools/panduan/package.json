@@ -1,0 +1,15 @@
+{
+  "name": "panduan-video",
+  "private": true,
+  "description": "Perekam video panduan Aplikasi Ujian per modul/menu (Playwright)",
+  "type": "module",
+  "scripts": {
+    "siapkan": "node siapkan.mjs",
+    "server": "node serve.mjs",
+    "rekam": "node rekam.mjs",
+    "halaman": "node halaman.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65"
+  }
+}

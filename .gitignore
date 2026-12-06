@@ -21,3 +21,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+.env.panduan
+/tools/panduan/node_modules
+/tools/panduan/rekaman
