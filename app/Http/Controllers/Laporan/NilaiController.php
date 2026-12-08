@@ -11,6 +11,7 @@ use App\Models\UjianJawaban;
 use App\Models\UjianPeserta;
 use App\Services\PenilaianService;
 use App\Support\ExcelExport;
+use App\Support\UrutNilai;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -49,7 +50,10 @@ class NilaiController extends Controller
     /** Daftar nilai peserta satu ujian. */
     public function show(Request $r, Ujian $ujian)
     {
-        $peserta = $this->pesertaTerurut($ujian, $r->get('rombongan_belajar_id'));
+        $peserta = UrutNilai::terapkan(
+            $this->pesertaTerurut($ujian, $r->get('rombongan_belajar_id')),
+            UrutNilai::dari($r)
+        );
         $kkm = (float) $ujian->kkm;
         $nilai = $peserta->where('status', UjianPeserta::SELESAI)->pluck('nilai')->map(fn ($n) => (float) $n);
 
@@ -120,7 +124,10 @@ class NilaiController extends Controller
 
     public function export(Request $r, Ujian $ujian)
     {
-        $peserta = $this->pesertaTerurut($ujian, $r->get('rombongan_belajar_id'));
+        $peserta = UrutNilai::terapkan(
+            $this->pesertaTerurut($ujian, $r->get('rombongan_belajar_id')),
+            UrutNilai::dari($r)
+        );
         $kkm = (float) $ujian->kkm;
         $sekolah = Sekolah::profil();
 

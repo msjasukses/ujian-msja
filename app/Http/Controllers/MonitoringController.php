@@ -13,6 +13,7 @@ use App\Services\PengawasanUjianService;
 use App\Services\PengerjaanUjianService;
 use App\Support\ExcelExport;
 use App\Support\Pengguna;
+use App\Support\UrutNilai;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -131,7 +132,7 @@ class MonitoringController extends Controller
             // memilih "Selesai" membuat kartu lain menjadi nol dan peringatan
             // lembar terkunci ikut menghilang.
             'semuaPeserta' => $semua,
-            'peserta' => $this->saring($semua, $status),
+            'peserta' => UrutNilai::terapkan($this->saring($semua, $status), UrutNilai::dari($r)),
             'ringkasan' => $this->ringkasan($semua),
             'statusTerpilih' => $status,
             'jumlahButir' => $ujian->paketSoal->detail()->count(),
@@ -185,7 +186,7 @@ class MonitoringController extends Controller
         $this->pengerjaan->tutupYangKedaluwarsa($ujian);
 
         $semua = $this->dataPeserta($ujian, $r->get('rombongan_belajar_id'));
-        $peserta = $this->saring($semua, $this->statusSaring($r));
+        $peserta = UrutNilai::terapkan($this->saring($semua, $this->statusSaring($r)), UrutNilai::dari($r));
 
         return response()->json([
             'diperbarui' => now()->format('H:i:s'),
@@ -513,7 +514,10 @@ class MonitoringController extends Controller
         // Yang diekspor adalah yang sedang tampil: kelas dan status yang
         // dipilih ikut terbawa lewat tautan tombol Export.
         $status = $this->statusSaring($r);
-        $peserta = $this->saring($this->dataPeserta($ujian, $r->get('rombongan_belajar_id')), $status);
+        $peserta = UrutNilai::terapkan(
+            $this->saring($this->dataPeserta($ujian, $r->get('rombongan_belajar_id')), $status),
+            UrutNilai::dari($r)
+        );
 
         $rows = $peserta->values()->map(fn ($p, $i) => [
             $i + 1,

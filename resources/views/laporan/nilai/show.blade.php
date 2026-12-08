@@ -52,6 +52,15 @@
                 {{-- Kelas yang ikut ujian ini saja, bukan seluruh rombel sekolah. --}}
                 <x-pilih-kelas :ujian="$ujian" />
             </div>
+            <div class="col-8 col-md-3">
+                <label class="form-label">Urutkan</label>
+                <select name="urut" class="form-select form-select-sm" data-kirim-otomatis>
+                    <option value="">Kelas &amp; nama</option>
+                    @foreach (\App\Support\UrutNilai::PILIHAN as $nilai => $label)
+                        <option value="{{ $nilai }}" @selected(request('urut') === $nilai)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
         </form>
     </div>
 

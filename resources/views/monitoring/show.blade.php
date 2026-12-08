@@ -17,7 +17,7 @@
             </span>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('monitoring.export', ['ujian' => $ujian, 'status' => $statusTerpilih, 'rombongan_belajar_id' => request('rombongan_belajar_id')]) }}" class="btn btn-sm btn-outline-success">
+            <a href="{{ route('monitoring.export', ['ujian' => $ujian, 'status' => $statusTerpilih, 'rombongan_belajar_id' => request('rombongan_belajar_id'), 'urut' => request('urut')]) }}" class="btn btn-sm btn-outline-success">
                 <i class="bi bi-file-earmark-excel me-1"></i>Export
             </a>
             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalTambahWaktuSemua">
@@ -121,7 +121,7 @@
     @foreach ($kartu as $k)
         @php $aktif = $statusTerpilih === $k['kunci']; @endphp
         <div class="col">
-            <a href="{{ route('monitoring.show', ['ujian' => $ujian, 'status' => $k['kunci'], 'rombongan_belajar_id' => request('rombongan_belajar_id')]) }}"
+            <a href="{{ route('monitoring.show', ['ujian' => $ujian, 'status' => $k['kunci'], 'rombongan_belajar_id' => request('rombongan_belajar_id'), 'urut' => request('urut')]) }}"
                class="kartu-saring {{ $aktif ? 'aktif' : '' }}"
                title="Tampilkan daftar: {{ $k['label'] }}"
                @if ($aktif) aria-current="true" @endif>
@@ -148,7 +148,7 @@
                     Peserta
                     @if ($statusTerpilih)
                         <span class="badge text-bg-dark ms-1">{{ \App\Http\Controllers\MonitoringController::SARING_STATUS[$statusTerpilih] }} · {{ $peserta->count() }}</span>
-                        <a href="{{ route('monitoring.show', ['ujian' => $ujian, 'rombongan_belajar_id' => request('rombongan_belajar_id')]) }}"
+                        <a href="{{ route('monitoring.show', ['ujian' => $ujian, 'rombongan_belajar_id' => request('rombongan_belajar_id'), 'urut' => request('urut')]) }}"
                            class="small ms-1">tampilkan semua</a>
                     @endif
                 </span>
@@ -172,6 +172,12 @@
                         <option value="">Semua kelas</option>
                         @foreach (Referensi::rombel() as $k)
                             <option value="{{ $k->id }}" @selected(request('rombongan_belajar_id') == $k->id)>{{ $k->nama_rombel }}</option>
+                        @endforeach
+                    </select>
+                    <select name="urut" class="form-select form-select-sm" data-kirim-otomatis aria-label="Urutkan peserta">
+                        <option value="">Urut kelas &amp; nama</option>
+                        @foreach (\App\Support\UrutNilai::PILIHAN as $nilai => $label)
+                            <option value="{{ $nilai }}" @selected(request('urut') === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
 
