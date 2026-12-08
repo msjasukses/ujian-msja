@@ -76,24 +76,38 @@ class UjianJawaban extends Model
         }
 
         $penjodohan = $soal->jenis === Soal::PENJODOHAN;
+        $urutan = $this->urutan_opsi;
+
+        if ($penjodohan) {
+            // Bentuk baru: ['kiri' => [...], 'kanan' => [...]]. Lembar lama
+            // hanya menyimpan daftar datar untuk kolom kanan.
+            $urutan = is_array($urutan) && (isset($urutan['kiri']) || isset($urutan['kanan']))
+                ? ($urutan[$sisi] ?? null)
+                : ($sisi === 'kanan' ? $urutan : null);
+        }
 
         if ($sisi === 'kanan') {
             $asli = $penjodohan ? $soal->opsiKanan() : [];
             $bolehDiacak = $penjodohan;
         } else {
             $asli = $soal->opsiPilihan();
-            $bolehDiacak = in_array($soal->jenis, [Soal::PG, Soal::PG_KOMPLEKS, Soal::BENAR_SALAH_KOMPLEKS], true);
+            $bolehDiacak = in_array($soal->jenis,
+                [Soal::PG, Soal::PG_KOMPLEKS, Soal::BENAR_SALAH_KOMPLEKS, Soal::PENJODOHAN], true);
         }
 
         $asli = collect($asli)->values();
         $tampil = $asli;
 
-        if ($bolehDiacak && $this->urutan_opsi) {
+        if ($bolehDiacak && $urutan) {
             $peta = $asli->keyBy('key');
-            $tampil = collect($this->urutan_opsi)
+            $tampil = collect($urutan)
                 ->map(fn ($k) => $peta[$k] ?? null)
                 ->filter()
                 ->values();
+
+            // Opsi yang ditambahkan guru setelah lembar dikunci tetap tampil
+            // di ujung, jangan sampai hilang dari lembar peserta.
+            $tampil = $tampil->concat($asli->whereNotIn('key', $tampil->pluck('key')))->values();
         }
 
         // Abjad diambil dari daftar asli menurut posisi baris, bukan dari opsi

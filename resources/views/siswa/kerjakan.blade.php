@@ -331,6 +331,9 @@
     </div>
 </div>
 
+{{-- Ketuk gambar soal untuk memperbesarnya. --}}
+@include('partials.zoom-gambar-soal')
+
 {{-- Tirai pengawasan: tab baru, layar terbelah, dan jendela mengambang. --}}
 @if ($pengawasan['aktif'])
     @include('partials.pengawasan-ujian')

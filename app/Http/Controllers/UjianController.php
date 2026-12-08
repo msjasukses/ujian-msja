@@ -67,6 +67,10 @@ class UjianController extends Controller
             'kkm' => 75,
             'token' => strtoupper(Str::random(6)),
             'tampilkan_hasil' => true,
+            // Menyala sejak awal: tiap siswa mendapat urutan soal dan opsi
+            // berbeda, jadi lembar teman sebelah tidak bisa disalin.
+            'acak_soal' => true,
+            'acak_opsi' => true,
             'status' => Ujian::DRAFT,
         ]);
 

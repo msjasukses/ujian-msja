@@ -300,6 +300,8 @@
                     </div>
                     <div class="form-text mb-2">
                         Yang berpindah tempat hanya isi opsinya; abjadnya tetap urut A, B, C, D.
+                        Urutan dikunci saat siswa menekan "Mulai", jadi perubahan setelan ini
+                        hanya berlaku bagi siswa yang belum mulai (atau yang di-reset).
                     </div>
                     <div class="form-check">
                         <input type="hidden" name="tampilkan_hasil" value="0">

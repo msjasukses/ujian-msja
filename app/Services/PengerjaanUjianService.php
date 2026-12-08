@@ -155,8 +155,9 @@ class PengerjaanUjianService
     }
 
     /**
-     * Urutan tampil opsi setelah diacak. Untuk penjodohan yang diacak adalah
-     * kolom kanan saja — kolom kiri tetap urut supaya pernyataan mudah dibaca.
+     * Urutan tampil opsi setelah diacak. Untuk penjodohan disimpan dua daftar
+     * ('kiri' dan 'kanan'); lembar lama yang hanya berisi daftar datar dibaca
+     * sebagai urutan kolom kanan.
      *
      * Yang disimpan adalah huruf asli opsi menurut posisi tampilnya. Huruf
      * yang dibaca peserta sendiri tetap urut a, b, c, d karena diambil dari
@@ -164,7 +165,7 @@ class PengerjaanUjianService
      * Jadi pengacakan memindahkan isi opsinya, bukan abjadnya, dan kunci tetap
      * menempel pada huruf asli sehingga koreksi tidak ikut berubah.
      *
-     * @return array<int, string>|null
+     * @return array<int|string, mixed>|null
      */
     protected function acakOpsi(?Soal $soal): ?array
     {
@@ -178,8 +179,12 @@ class PengerjaanUjianService
             // nomornya, jadi pengacakan tidak mengubah koreksi.
             Soal::PG, Soal::PG_KOMPLEKS, Soal::BENAR_SALAH_KOMPLEKS => collect($soal->opsiPilihan())
                 ->pluck('key')->shuffle()->values()->all(),
-            Soal::PENJODOHAN => collect($soal->opsiKanan())
-                ->pluck('key')->shuffle()->values()->all(),
+            // Penjodohan: kedua kolom diacak, supaya pernyataan dan pasangannya
+            // tidak berada di posisi yang sama antar siswa.
+            Soal::PENJODOHAN => [
+                'kiri' => collect($soal->opsiPilihan())->pluck('key')->shuffle()->values()->all(),
+                'kanan' => collect($soal->opsiKanan())->pluck('key')->shuffle()->values()->all(),
+            ],
             default => null,
         };
     }

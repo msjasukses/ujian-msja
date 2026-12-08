@@ -143,13 +143,16 @@ class AcakOpsiHurufTest extends TestCase
         $this->assertTrue($soal->koreksi($jawaban)['is_benar']);
     }
 
-    public function test_opsi_yang_hilang_tidak_membuat_abjad_bolong(): void
+    public function test_opsi_yang_dihapus_setelah_dikunci_tidak_muncul(): void
     {
-        // Bila satu opsi dihapus setelah urutan dikunci, barisnya ikut hilang
-        // tetapi huruf yang tersisa tetap urut tanpa celah.
-        $tampil = $this->butir($this->soalPg(), ['C', 'Z', 'A', 'D'])->opsiTampil();
+        // Bila satu opsi dihapus setelah urutan dikunci, barisnya ikut hilang;
+        // huruf yang tersisa mengikuti huruf asli soal yang masih ada.
+        $soal = $this->soalPg();
+        $soal->opsi = array_values(array_filter($soal->opsi, fn ($o) => $o['key'] !== 'B'));
 
-        $this->assertSame(['A', 'B', 'C'], array_column($tampil, 'label'));
+        $tampil = $this->butir($soal, ['C', 'B', 'A', 'D'])->opsiTampil();
+
+        $this->assertSame(['A', 'C', 'D'], array_column($tampil, 'label'));
         $this->assertSame(['Surabaya', 'Jakarta', 'Medan'], array_column($tampil, 'text'));
     }
 }
