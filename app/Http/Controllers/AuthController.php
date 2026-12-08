@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\PastikanSandiTerkini;
 use App\Models\LoginAttempt;
 use App\Services\SesiSiswaService;
 use App\Support\Pengguna;
@@ -131,6 +132,7 @@ class AuthController extends Controller
 
         RateLimiter::clear($kunciRate);
         $request->session()->regenerate();
+        PastikanSandiTerkini::catat($request, $guard);
 
         // Satu akun siswa, satu perangkat: login ini mengambil alih akunnya,
         // dan sesi di perangkat lain berakhir pada permintaan berikutnya.

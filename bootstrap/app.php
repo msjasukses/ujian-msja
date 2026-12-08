@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\PastikanAdmin;
 use App\Http\Middleware\PastikanPengelola;
+use App\Http\Middleware\PastikanSandiTerkini;
 use App\Http\Middleware\PastikanSiswa;
 use App\Http\Middleware\PastikanSiswaApi;
 use Illuminate\Foundation\Application;
@@ -27,6 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
             // Peserta ujian yang masuk lewat aplikasi ponsel (token bearer).
             'siswa.api' => PastikanSiswaApi::class,
         ]);
+
+        // Sesi yang masuk dengan kata sandi lama diakhiri begitu sandinya
+        // diganti, oleh pemiliknya maupun oleh admin.
+        $middleware->web(append: [PastikanSandiTerkini::class]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
     })

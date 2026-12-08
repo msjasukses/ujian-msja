@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 /** Menu "Pengguna" — akun admin/operator aplikasi ujian. */
@@ -55,11 +56,23 @@ class PenggunaController extends Controller
             'password' => ['nullable', 'confirmed', Password::min(8)],
         ], [], ['name' => 'Nama', 'password' => 'Kata sandi']);
 
-        if (blank($data['password'])) {
+        $gantiSandi = filled($data['password'] ?? null);
+
+        if (! $gantiSandi) {
             unset($data['password']);
+        } else {
+            // Token "ingat saya" lama ikut dibatalkan, supaya perangkat yang
+            // sesinya sudah habis tidak bisa masuk lagi tanpa sandi baru.
+            $pengguna->setRememberToken(Str::random(60));
         }
 
         $pengguna->update($data + ['is_aktif' => $r->boolean('is_aktif')]);
+
+        // Sesi akun itu di perangkat lain berakhir lewat PastikanSandiTerkini.
+        // Bila yang diganti sandi akun sendiri, admin langsung dikeluarkan.
+        if ($gantiSandi && $pengguna->id === Auth::guard('web')->id()) {
+            return ProfilController::keluarSetelahGantiSandi($r);
+        }
 
         return redirect()->route('pengguna.index')->with('success', 'Pengguna diperbarui.');
     }

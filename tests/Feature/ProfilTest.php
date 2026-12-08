@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\PastikanSandiTerkini;
 use App\Models\Guru;
 use App\Models\LoginAttempt;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -138,7 +140,7 @@ class ProfilTest extends TestCase
                 'password' => 'sandibaru123',
                 'password_confirmation' => 'sandibaru123',
             ])
-            ->assertRedirect(route('profil.index'))
+            ->assertRedirect(route('login'))
             ->assertSessionHas('success');
 
         $this->assertTrue(Hash::check('sandibaru123', $this->admin->fresh()->password));
@@ -266,7 +268,7 @@ class ProfilTest extends TestCase
                 'password' => 'sandibaru123',
                 'password_confirmation' => 'sandibaru123',
             ])
-            ->assertRedirect(route('profil.index'))
+            ->assertRedirect(route('login'))
             ->assertSessionHas('success');
 
         // Tersimpan di datacenter, tempat login membacanya.
@@ -304,7 +306,7 @@ class ProfilTest extends TestCase
                 'password' => 'sandibaru123',
                 'password_confirmation' => 'sandibaru123',
             ])
-            ->assertRedirect(route('siswa.profil'))
+            ->assertRedirect(route('login'))
             ->assertSessionHas('success');
 
         $this->assertTrue(Hash::check('sandibaru123', $this->sandiTersimpan($siswa)));
@@ -336,5 +338,71 @@ class ProfilTest extends TestCase
             ->assertRedirect(route('login'));
 
         $this->put(route('siswa.profil.sandi'), $kiriman)->assertRedirect(route('login'));
+    }
+
+    public function test_ganti_sandi_sendiri_langsung_keluar(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('profil.sandi'), [
+                'password_lama' => 'rahasia123',
+                'password' => 'sandibaru123',
+                'password_confirmation' => 'sandibaru123',
+            ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('success');
+
+        $this->assertGuest('web');
+        $this->get(route('profil.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_sesi_lain_berakhir_setelah_admin_mengganti_sandinya(): void
+    {
+        $operator = User::create([
+            'name' => 'Operator', 'email' => 'op@ujian.test', 'password' => 'sandilama123',
+            'role' => User::ROLE_OPERATOR, 'is_aktif' => true,
+        ]);
+        $sidikLama = PastikanSandiTerkini::sidik($operator);
+
+        $this->actingAs($this->admin)
+            ->put(route('pengguna.update', $operator), [
+                'name' => 'Operator', 'email' => 'op@ujian.test', 'role' => 'operator',
+                'is_aktif' => 1,
+                'password' => 'sandibaru123', 'password_confirmation' => 'sandibaru123',
+            ])
+            ->assertRedirect(route('pengguna.index'));
+
+        // Admin yang mengganti sandi orang lain tetap masuk.
+        $this->assertAuthenticatedAs($this->admin, 'web');
+
+        // Perangkat operator yang masuk dengan sandi lama dikeluarkan.
+        Auth::guard('web')->logout();
+        $this->actingAs($operator->fresh())
+            ->withSession([PastikanSandiTerkini::kunci('web') => $sidikLama])
+            ->get(route('profil.index'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error', PastikanSandiTerkini::PESAN);
+
+        $this->assertGuest('web');
+    }
+
+    public function test_admin_mengganti_sandinya_sendiri_dari_menu_pengguna_langsung_keluar(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('pengguna.update', $this->admin), [
+                'name' => 'Admin Uji', 'email' => 'uji@ujian.test', 'role' => 'admin',
+                'is_aktif' => 1,
+                'password' => 'sandibaru123', 'password_confirmation' => 'sandibaru123',
+            ])
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest('web');
+    }
+
+    public function test_sesi_dengan_sandi_yang_sama_tetap_berjalan(): void
+    {
+        $this->actingAs($this->admin)
+            ->withSession([PastikanSandiTerkini::kunci('web') => PastikanSandiTerkini::sidik($this->admin)])
+            ->get(route('profil.index'))
+            ->assertOk();
     }
 }

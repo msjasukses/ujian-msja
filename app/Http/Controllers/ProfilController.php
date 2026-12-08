@@ -6,6 +6,7 @@ use App\Models\Guru;
 use App\Models\LoginAttempt;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\SesiSiswaService;
 use App\Support\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -127,12 +128,30 @@ class ProfilController extends Controller
             $pengguna->gantiKataSandi($r->password);
         }
 
-        // Sesi yang sedang dipakai diperbarui supaya tidak ikut terlempar ke
-        // halaman login setelah kata sandinya berganti. Isi sesi ikut pindah,
-        // jadi penanda satu-perangkat milik peserta tetap utuh.
-        $r->session()->regenerate();
+        // Setelah kata sandi berganti, pemakainya dikeluarkan dan harus masuk
+        // lagi dengan kata sandi baru. Sesi di perangkat lain ikut berakhir
+        // lewat PastikanSandiTerkini.
+        return $this->keluarSetelahGantiSandi($r);
+    }
 
-        return redirect()->route($kembali)->with('success', 'Kata sandi diperbarui.');
+    /** Keluarkan semua akun di peramban ini, lalu arahkan ke halaman login. */
+    public static function keluarSetelahGantiSandi(Request $r)
+    {
+        if (Auth::guard('siswa')->check()) {
+            app(SesiSiswaService::class)->akhiri($r, (int) Auth::guard('siswa')->id());
+        }
+
+        foreach (['web', 'guru', 'siswa'] as $guard) {
+            if (Auth::guard($guard)->check()) {
+                Auth::guard($guard)->logout();
+            }
+        }
+
+        $r->session()->invalidate();
+        $r->session()->regenerateToken();
+
+        return redirect()->route('login')
+            ->with('success', 'Kata sandi berhasil diubah. Silakan masuk kembali dengan kata sandi yang baru.');
     }
 
     /** Hanya akun aplikasi (admin/operator) yang identitasnya bisa diubah di sini. */
