@@ -76,7 +76,7 @@ class LaporanSeMapelTest extends TestCase
             ->assertSee('Ujian Rekan Se-Mapel')
             ->assertDontSee('Ujian Mapel Lain');
 
-        foreach (['nilai', 'statistik', 'analisis-butir', 'remidial', 'pengayaan'] as $menu) {
+        foreach (['nilai', 'statistik', 'analisis-butir', 'remidial', 'pengayaan', 'susulan'] as $menu) {
             $this->get("/laporan/{$menu}/{$seMapel->id}")->assertOk();
             $this->get("/laporan/{$menu}/{$mapelLain->id}")->assertNotFound();
         }
@@ -109,6 +109,7 @@ class LaporanSeMapelTest extends TestCase
         $this->post(route('laporan.remidial.simpan', $ujian), ['pilih' => [1], 'bentuk' => 'x'])->assertNotFound();
         $this->post(route('laporan.pengayaan.nilai-akhir', $ujian), ['nilai_akhir' => []])->assertNotFound();
         $this->post(route('laporan.remidial.buat-ujian', $ujian), [])->assertNotFound();
+        $this->post(route('laporan.susulan.buat-ujian', $ujian), [])->assertNotFound();
 
         // Halaman di luar menu laporan juga tetap tertutup.
         $this->get("/ujian/{$ujian->id}/edit")->assertNotFound();

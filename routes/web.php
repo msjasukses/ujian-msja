@@ -12,6 +12,7 @@ use App\Http\Controllers\Laporan\NilaiController;
 use App\Http\Controllers\Laporan\PengayaanController;
 use App\Http\Controllers\Laporan\RemidialController;
 use App\Http\Controllers\Laporan\StatistikController;
+use App\Http\Controllers\Laporan\SusulanController;
 use App\Http\Controllers\LogLoginController;
 use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\PaketSoalController;
@@ -150,6 +151,15 @@ Route::middleware('pengelola')->group(function () {
         Route::post('pengayaan/{ujian}', [PengayaanController::class, 'simpan'])->name('pengayaan.simpan');
         Route::post('pengayaan/{ujian}/nilai-akhir', [PengayaanController::class, 'nilaiAkhir'])->name('pengayaan.nilai-akhir');
         Route::delete('pengayaan/{ujian}/{tindak_lanjut}', [PengayaanController::class, 'hapus'])->name('pengayaan.hapus');
+
+        // 5f. Susulan
+        Route::get('susulan', [SusulanController::class, 'index'])->name('susulan.index');
+        Route::get('susulan/{ujian}', [SusulanController::class, 'show'])->name('susulan.show');
+        Route::get('susulan/{ujian}/export', [SusulanController::class, 'export'])->name('susulan.export');
+        Route::post('susulan/{ujian}', [SusulanController::class, 'simpan'])->name('susulan.simpan');
+        Route::post('susulan/{ujian}/nilai-akhir', [SusulanController::class, 'nilaiAkhir'])->name('susulan.nilai-akhir');
+        Route::post('susulan/{ujian}/buat-ujian', [SusulanController::class, 'buatUjian'])->name('susulan.buat-ujian');
+        Route::delete('susulan/{ujian}/{tindak_lanjut}', [SusulanController::class, 'hapus'])->name('susulan.hapus');
     });
 
     // --- 6. Monitoring ujian ---

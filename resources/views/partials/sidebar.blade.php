@@ -82,6 +82,8 @@
                href="{{ route('laporan.remidial.index') }}"><i class="bi bi-arrow-repeat me-2"></i>Remidial</a>
             <a class="nav-link px-3 py-2 {{ request()->routeIs('laporan.pengayaan.*') ? 'active' : '' }}"
                href="{{ route('laporan.pengayaan.index') }}"><i class="bi bi-stars me-2"></i>Pengayaan</a>
+            <a class="nav-link px-3 py-2 {{ request()->routeIs('laporan.susulan.*') ? 'active' : '' }}"
+               href="{{ route('laporan.susulan.index') }}"><i class="bi bi-person-exclamation me-2"></i>Susulan</a>
         </div>
 
         {{-- Data Center hanya untuk admin/operator: isinya data seluruh sekolah

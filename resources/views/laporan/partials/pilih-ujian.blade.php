@@ -63,6 +63,8 @@
                                 {{ $u->kode_ujian }} &middot; {{ $u->mataPelajaran->nama_mapel ?? '-' }}
                                 @if ($u->is_remidial)
                                     <span class="badge text-bg-warning-subtle text-warning border border-warning-subtle">Remidial</span>
+                                @elseif ($u->ujian_induk_id)
+                                    <span class="badge text-bg-info-subtle text-info border border-info-subtle">Susulan</span>
                                 @endif
                             </div>
                         </td>

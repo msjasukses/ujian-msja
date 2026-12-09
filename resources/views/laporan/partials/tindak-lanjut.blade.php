@@ -1,11 +1,15 @@
 {{--
-    Tabel siswa kandidat remidial / pengayaan beserta form perencanaan dan
-    pencatatan nilai akhirnya. Dipakai bersama oleh kedua sub menu.
+    Tabel siswa kandidat remidial / pengayaan / susulan beserta form
+    perencanaan dan pencatatan nilai akhirnya. Dipakai bersama oleh ketiga
+    sub menu. Susulan tidak punya nilai ujian (siswanya belum mengerjakan),
+    jadi kolom nilai & selisih KKM diganti status.
 
     $ujian, $daftar, $bentuk, $jenis, $routeDasar
 --}}
 @php
     $labelJenis = ucfirst($jenis);
+    $adaNilai = $jenis !== 'susulan';
+    $warnaJenis = ['remidial' => 'danger', 'pengayaan' => 'success', 'susulan' => 'warning'][$jenis] ?? 'secondary';
     // Guru se-mapel yang bukan pembuat ujian hanya membaca daftar & rencana.
     $bisaUbah = $ujian->milik_saya;
 @endphp
@@ -17,7 +21,7 @@
 <div class="row g-3 mb-3">
     <div class="col-6 col-lg-3">
         <x-stat :label="'Siswa '.$labelJenis" :value="$daftar->count()" icon="bi-people"
-                :warna="$jenis === 'remidial' ? 'danger' : 'success'" />
+                :warna="$warnaJenis" />
     </div>
     <div class="col-6 col-lg-3">
         <x-stat label="Sudah direncanakan" :value="$daftar->filter(fn ($d) => $d->rencana)->count()"
@@ -28,7 +32,12 @@
                 icon="bi-check2-circle" warna="success" />
     </div>
     <div class="col-6 col-lg-3">
-        <x-stat label="KKM ujian" :value="(float) $ujian->kkm" icon="bi-bullseye" warna="secondary" />
+        @if ($adaNilai)
+            <x-stat label="KKM ujian" :value="(float) $ujian->kkm" icon="bi-bullseye" warna="secondary" />
+        @else
+            <x-stat label="Peserta selesai" :value="$ujian->peserta()->where('status', \App\Models\UjianPeserta::SELESAI)->count()"
+                    icon="bi-person-check" warna="secondary" />
+        @endif
     </div>
 </div>
 
@@ -37,6 +46,8 @@
         <i class="bi bi-info-circle me-1"></i>
         @if ($jenis === 'remidial')
             Tidak ada siswa yang nilainya di bawah KKM pada ujian ini — tidak perlu remidial.
+        @elseif ($jenis === 'susulan')
+            Semua peserta sudah mengerjakan ujian ini — tidak ada yang perlu susulan.
         @else
             Belum ada siswa yang mencapai KKM pada ujian ini, sehingga belum ada kandidat pengayaan.
         @endif
@@ -94,8 +105,12 @@
                         <th>NISN</th>
                         <th>Nama Siswa</th>
                         <th>Kelas</th>
-                        <th class="text-center">Nilai</th>
-                        <th class="text-center">Selisih KKM</th>
+                        @if ($adaNilai)
+                            <th class="text-center">Nilai</th>
+                            <th class="text-center">Selisih KKM</th>
+                        @else
+                            <th class="text-center">Status Ujian</th>
+                        @endif
                         <th>Rencana Tersimpan</th>
                     </tr>
                 </thead>
@@ -109,10 +124,16 @@
                             <td class="small">{{ $d->nisn }}</td>
                             <td>{{ $d->nama }}</td>
                             <td class="small">{{ $d->kelas }}</td>
-                            <td class="text-center fw-semibold">{{ $d->nilai }}</td>
-                            <td class="text-center small {{ $d->selisih < 0 ? 'text-danger' : 'text-success' }}">
-                                {{ $d->selisih > 0 ? '+' : '' }}{{ $d->selisih }}
-                            </td>
+                            @if ($adaNilai)
+                                <td class="text-center fw-semibold">{{ $d->nilai }}</td>
+                                <td class="text-center small {{ $d->selisih < 0 ? 'text-danger' : 'text-success' }}">
+                                    {{ $d->selisih > 0 ? '+' : '' }}{{ $d->selisih }}
+                                </td>
+                            @else
+                                <td class="text-center">
+                                    <span class="badge text-bg-warning-subtle text-warning border border-warning-subtle">Belum Mengerjakan</span>
+                                </td>
+                            @endif
                             <td class="small">
                                 @if ($d->rencana)
                                     <span class="badge badge-soft">{{ $d->rencana->bentuk_label }}</span>
@@ -167,7 +188,7 @@
                             <td>{{ $d->nama }} <span class="small text-muted d-block">{{ $d->kelas }}</span></td>
                             <td class="small">{{ $d->rencana->bentuk_label }}</td>
                             <td class="small">{{ $d->rencana->tanggal?->format('d/m/Y') ?? '-' }}</td>
-                            <td class="text-center">{{ (float) $d->rencana->nilai_awal }}</td>
+                            <td class="text-center">{{ $d->rencana->nilai_awal !== null ? (float) $d->rencana->nilai_awal : '—' }}</td>
                             <td class="text-center">{{ $d->rencana->nilai_akhir !== null ? (float) $d->rencana->nilai_akhir : '—' }}</td>
                             <td class="text-center">
                                 <span class="badge {{ $d->rencana->status === 'selesai' ? 'text-bg-success' : 'badge-soft' }}">
@@ -206,7 +227,7 @@
                                 <td>{{ $d->nama }} <span class="small text-muted d-block">{{ $d->kelas }}</span></td>
                                 <td class="small">{{ $d->rencana->bentuk_label }}</td>
                                 <td class="small">{{ $d->rencana->tanggal?->format('d/m/Y') ?? '-' }}</td>
-                                <td class="text-center">{{ (float) $d->rencana->nilai_awal }}</td>
+                                <td class="text-center">{{ $d->rencana->nilai_awal !== null ? (float) $d->rencana->nilai_awal : '—' }}</td>
                                 <td>
                                     <input type="number" step="0.5" min="0" max="100"
                                            name="nilai_akhir[{{ $d->rencana->id }}]"

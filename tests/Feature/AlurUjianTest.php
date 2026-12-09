@@ -57,7 +57,7 @@ class AlurUjianTest extends TestCase
             '/paket-soal', '/paket-soal/create',
             '/ujian', '/ujian/create',
             '/laporan/nilai', '/laporan/statistik', '/laporan/analisis-butir',
-            '/laporan/remidial', '/laporan/pengayaan',
+            '/laporan/remidial', '/laporan/pengayaan', '/laporan/susulan',
             '/monitoring',
             '/referensi/siswa', '/referensi/guru', '/referensi/wali-kelas',
             '/referensi/guru-mapel', '/referensi/mata-pelajaran',
@@ -359,6 +359,7 @@ class AlurUjianTest extends TestCase
             "/laporan/analisis-butir/{$ujian->id}",
             "/laporan/remidial/{$ujian->id}",
             "/laporan/pengayaan/{$ujian->id}",
+            "/laporan/susulan/{$ujian->id}",
             "/monitoring/{$ujian->id}",
             "/ujian/{$ujian->id}/peserta",
         ] as $url) {

@@ -569,6 +569,7 @@ class ImportExportTest extends TestCase
             "/laporan/analisis-butir/{$ujian->id}/export",
             "/laporan/remidial/{$ujian->id}/export",
             "/laporan/pengayaan/{$ujian->id}/export",
+            "/laporan/susulan/{$ujian->id}/export",
         ];
 
         foreach ($url as $u) {

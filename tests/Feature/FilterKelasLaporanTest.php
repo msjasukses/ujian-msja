@@ -85,7 +85,7 @@ class FilterKelasLaporanTest extends TestCase
         UjianKelas::create(['ujian_id' => $lain->id, 'rombongan_belajar_id' => $this->kelasB->id]);
 
         foreach (['/laporan/nilai', '/laporan/statistik', '/laporan/analisis-butir',
-            '/laporan/remidial', '/laporan/pengayaan'] as $url) {
+            '/laporan/remidial', '/laporan/pengayaan', '/laporan/susulan'] as $url) {
             // Tanpa penyaring, keduanya tampil.
             $this->get($url)->assertOk()->assertSee('Ujian Dua Kelas')->assertSee('Ujian Kelas B Saja');
 
@@ -129,6 +129,53 @@ class FilterKelasLaporanTest extends TestCase
         $this->get("/laporan/remidial/{$this->ujian->id}?rombongan_belajar_id={$this->kelasA->id}")
             ->assertOk()
             ->assertDontSee($this->peserta['b']->siswa->nama_siswa);
+    }
+
+    public function test_susulan_hanya_memuat_siswa_yang_belum_mengerjakan(): void
+    {
+        // Siswa kelas B tidak hadir: lembarnya masih "terdaftar", tanpa nilai.
+        $this->peserta['b']->update([
+            'status' => UjianPeserta::TERDAFTAR, 'nilai' => null, 'waktu_mulai' => null, 'waktu_selesai' => null,
+        ]);
+
+        $namaA = $this->peserta['a']->siswa->nama_siswa;
+        $namaB = $this->peserta['b']->siswa->nama_siswa;
+
+        $this->get('/laporan/susulan')->assertOk()->assertSee('Belum Mengerjakan');
+
+        $this->get("/laporan/susulan/{$this->ujian->id}")
+            ->assertOk()
+            ->assertSee($namaB)
+            ->assertDontSee($namaA)
+            ->assertSee('Buat Ujian Susulan');
+
+        // Kelas A tidak punya siswa yang belum mengerjakan.
+        $this->get("/laporan/susulan/{$this->ujian->id}?rombongan_belajar_id={$this->kelasA->id}")
+            ->assertOk()
+            ->assertDontSee($namaB)
+            ->assertSee('tidak ada yang perlu susulan');
+
+        $this->get("/laporan/susulan/{$this->ujian->id}/export")->assertOk();
+
+        // Rencana susulan tersimpan untuk siswa yang belum mengerjakan.
+        $this->post(route('laporan.susulan.simpan', $this->ujian), [
+            'pilih' => [$this->peserta['b']->siswa_id], 'bentuk' => 'ujian_susulan',
+        ])->assertRedirect();
+        $this->assertDatabaseHas('tindak_lanjut', [
+            'ujian_id' => $this->ujian->id, 'siswa_id' => $this->peserta['b']->siswa_id, 'jenis' => 'susulan',
+        ]);
+
+        // Jadwal susulan hanya berisi siswa yang belum mengerjakan.
+        $this->post(route('laporan.susulan.buat-ujian', $this->ujian), [
+            'waktu_mulai' => now()->addDay()->format('Y-m-d H:i'),
+            'waktu_selesai' => now()->addDay()->addHours(2)->format('Y-m-d H:i'),
+            'durasi_menit' => 60,
+        ])->assertRedirect();
+
+        $susulan = Ujian::where('ujian_induk_id', $this->ujian->id)->firstOrFail();
+        $this->assertFalse($susulan->is_remidial);
+        $this->assertStringStartsWith('Susulan — ', $susulan->nama_ujian);
+        $this->assertSame([$this->peserta['b']->siswa_id], $susulan->peserta()->pluck('siswa_id')->all());
     }
 
     public function test_pilihan_kelas_hanya_yang_ikut_ujian(): void

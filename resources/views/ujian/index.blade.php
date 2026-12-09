@@ -79,6 +79,8 @@
                                 {{ $u->nama_ujian }}
                                 @if ($u->is_remidial)
                                     <span class="badge text-bg-warning-subtle text-warning border border-warning-subtle">Remidial</span>
+                                @elseif ($u->ujian_induk_id)
+                                    <span class="badge text-bg-info-subtle text-info border border-info-subtle">Susulan</span>
                                 @endif
                                 @if ($u->wajib_exambro)
                                     <span class="badge text-bg-info-subtle text-info border border-info-subtle"

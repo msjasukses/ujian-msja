@@ -24,7 +24,7 @@ ini tidak pernah menulis ke sana dan satu sumber kebenaran tetap terjaga.
 | **Registrasi Ujian** | Jadwal, durasi, token, KKM, pengacakan, proteksi kecurangan, kelas peserta, sinkron peserta, daftar hadir |
 | **Cadangan & Pemulihan** | Khusus admin. Backup seluruh data aplikasi (beserta gambar & audio/video soal) ke berkas ZIP, unduh, unggah, dan restore dengan cadangan pengaman otomatis. Cadangan data otomatis tiap malam bila cron menjalankan `schedule:run` |
 | **Kartu Peserta** | Cetak kartu peserta A4 (6 kartu per lembar, tiap kelas mulai halaman baru): satu kartu per siswa memuat nomor peserta, username, dan seluruh jadwal terpilih yang diikutinya. Token dan kata sandi tidak ikut tercetak |
-| **Hasil & Laporan Ujian** | Daftar Nilai (+koreksi essay), Statistik, Analisis Butir Soal, Remidial, Pengayaan — semuanya dengan export Excel |
+| **Hasil & Laporan Ujian** | Daftar Nilai (+koreksi essay), Statistik, Analisis Butir Soal, Remidial, Pengayaan, Susulan (siswa yang belum mengerjakan) — semuanya dengan export Excel |
 | **Monitoring Ujian** | Pemantauan langsung (auto-refresh 15 detik), reset peserta, kumpul paksa, buka kunci pelanggaran, jejak aktivitas |
 | **Log Login** | Riwayat percobaan masuk semua peran + export Excel |
 | **Pengaturan** | Jenjang sekolah (SD/SMP/SMA/SMK). Pada **SMA dan SMK**, setiap isian tingkat kelas — Topik, Bank Soal, Import, Pemilihan Soal — disertai pilihan **jurusan** dari Data Center |

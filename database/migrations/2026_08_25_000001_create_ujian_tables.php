@@ -217,7 +217,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('ujian_id')->constrained('ujian')->cascadeOnDelete();
             $table->unsignedBigInteger('siswa_id')->index();
-            $table->string('jenis', 20); // remidial | pengayaan
+            $table->string('jenis', 20); // remidial | pengayaan | susulan
             $table->decimal('nilai_awal', 6, 2)->nullable();
             $table->decimal('nilai_akhir', 6, 2)->nullable();
             $table->date('tanggal')->nullable();

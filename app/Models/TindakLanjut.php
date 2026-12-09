@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/** Rencana remidial / pengayaan yang lahir dari hasil sebuah ujian. */
+/** Rencana remidial / pengayaan / susulan yang lahir dari hasil sebuah ujian. */
 class TindakLanjut extends Model
 {
     protected $table = 'tindak_lanjut';
@@ -12,6 +12,9 @@ class TindakLanjut extends Model
     public const REMIDIAL = 'remidial';
 
     public const PENGAYAAN = 'pengayaan';
+
+    /** Siswa yang belum mengerjakan ujian (tidak hadir / berhalangan). */
+    public const SUSULAN = 'susulan';
 
     /** @var array<string, string> */
     public const BENTUK_REMIDIAL = [
@@ -27,6 +30,14 @@ class TindakLanjut extends Model
         'soal_hots' => 'Latihan Soal HOTS',
         'tutor_sebaya' => 'Menjadi Tutor Sebaya',
         'materi_lanjut' => 'Materi Pengembangan',
+    ];
+
+    /** @var array<string, string> */
+    public const BENTUK_SUSULAN = [
+        'ujian_susulan' => 'Ujian Susulan',
+        'tugas_pengganti' => 'Tugas Pengganti',
+        'tes_lisan' => 'Tes Lisan',
+        'tes_tertulis' => 'Tes Tertulis (Kertas)',
     ];
 
     protected $fillable = [
@@ -59,7 +70,11 @@ class TindakLanjut extends Model
 
     public function getBentukLabelAttribute(): string
     {
-        $peta = $this->jenis === self::PENGAYAAN ? self::BENTUK_PENGAYAAN : self::BENTUK_REMIDIAL;
+        $peta = match ($this->jenis) {
+            self::PENGAYAAN => self::BENTUK_PENGAYAAN,
+            self::SUSULAN => self::BENTUK_SUSULAN,
+            default => self::BENTUK_REMIDIAL,
+        };
 
         return $peta[$this->bentuk] ?? (string) $this->bentuk;
     }
