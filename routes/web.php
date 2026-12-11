@@ -22,6 +22,7 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ReferensiController as Ref;
 use App\Http\Controllers\Siswa\UjianSiswaController;
 use App\Http\Controllers\SoalController;
+use App\Http\Controllers\TarikSoalController;
 use App\Http\Controllers\TemplateSoalController;
 use App\Http\Controllers\TopikController;
 use App\Http\Controllers\UjianController;
@@ -82,6 +83,22 @@ Route::middleware('pengelola')->group(function () {
     Route::patch('soal/{soal}/toggle', [SoalController::class, 'toggle'])->name('soal.toggle');
     Route::delete('soal/hapus-massal', [SoalController::class, 'hapusMassal'])->name('soal.hapus-massal');
     Route::post('soal/salin', [SoalController::class, 'salin'])->name('soal.salin');
+
+    // Tarik bank soal dari aplikasi CBT lain — khusus admin. Didaftarkan
+    // sebelum Route::resource('soal') supaya "soal/tarik" tidak tertangkap
+    // sebagai soal/{soal}.
+    Route::middleware('admin')->prefix('soal/tarik')->name('soal.tarik.')->group(function () {
+        Route::get('/', [TarikSoalController::class, 'index'])->name('index');
+        Route::post('/', [TarikSoalController::class, 'hubungkan'])->name('hubungkan')->middleware('throttle:10,1');
+        Route::get('{tarik}', [TarikSoalController::class, 'show'])->name('show');
+        Route::post('{tarik}/hubungkan-ulang', [TarikSoalController::class, 'hubungkanUlang'])->name('hubungkan-ulang')->middleware('throttle:10,1');
+        Route::post('{tarik}/mulai', [TarikSoalController::class, 'mulai'])->name('mulai');
+        Route::post('{tarik}/langkah', [TarikSoalController::class, 'langkah'])->name('langkah');
+        Route::post('{tarik}/jeda', [TarikSoalController::class, 'jeda'])->name('jeda');
+        Route::post('{tarik}/lanjutkan', [TarikSoalController::class, 'lanjutkan'])->name('lanjutkan');
+        Route::delete('{tarik}', [TarikSoalController::class, 'destroy'])->name('destroy');
+    });
+
     Route::resource('soal', SoalController::class);
 
     // --- 3. Pemilihan soal yang diujikan (paket soal) ---

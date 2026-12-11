@@ -44,6 +44,10 @@
                href="{{ route('soal.create') }}"><i class="bi bi-plus-square me-2"></i>Input Soal</a>
             <a class="nav-link px-3 py-2 {{ request()->routeIs('soal.import.*') ? 'active' : '' }}"
                href="{{ route('soal.import.form') }}"><i class="bi bi-upload me-2"></i>Import Word / Excel</a>
+            @if (Pengguna::isAdmin())
+                <a class="nav-link px-3 py-2 {{ request()->routeIs('soal.tarik.*') ? 'active' : '' }}"
+                   href="{{ route('soal.tarik.index') }}"><i class="bi bi-cloud-download me-2"></i>Tarik dari CBT Lain</a>
+            @endif
         </div>
 
         <a class="nav-link px-3 py-2 {{ request()->routeIs('paket-soal.*') ? 'active' : '' }}" href="{{ route('paket-soal.index') }}">

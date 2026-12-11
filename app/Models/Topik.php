@@ -21,6 +21,9 @@ class Topik extends Model
 
     public const SUMBER_SINKRON = 'sinkron';
 
+    /** Dibuat otomatis saat menarik soal dari aplikasi CBT lain. */
+    public const SUMBER_TARIK = 'tarik';
+
     protected $fillable = [
         'kode_topik',
         'nama_topik',

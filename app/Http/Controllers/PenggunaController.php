@@ -13,7 +13,7 @@ class PenggunaController extends Controller
 {
     public function index(Request $r)
     {
-        $items = User::query()
+        $items = User::tampil()
             ->when($r->q, fn ($q, $v) => $q->where(fn ($w) => $w
                 ->where('name', 'like', "%{$v}%")->orWhere('email', 'like', "%{$v}%")))
             ->orderBy('name')
@@ -44,11 +44,15 @@ class PenggunaController extends Controller
 
     public function edit(User $pengguna)
     {
+        $this->pastikanTampil($pengguna);
+
         return view('pengguna.form', ['item' => $pengguna]);
     }
 
     public function update(Request $r, User $pengguna)
     {
+        $this->pastikanTampil($pengguna);
+
         $data = $r->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:150|unique:users,email,'.$pengguna->id,
@@ -79,6 +83,8 @@ class PenggunaController extends Controller
 
     public function destroy(User $pengguna)
     {
+        $this->pastikanTampil($pengguna);
+
         if ($alasan = $this->alasanTidakBisaDihapus($pengguna)) {
             return back()->with('error', $alasan);
         }
@@ -90,7 +96,13 @@ class PenggunaController extends Controller
 
     public function hapusMassal(Request $r)
     {
-        return $this->hapusBanyak($r, User::query(), fn (User $u) => $this->alasanTidakBisaDihapus($u), 'pengguna');
+        return $this->hapusBanyak($r, User::tampil(), fn (User $u) => $this->alasanTidakBisaDihapus($u), 'pengguna');
+    }
+
+    /** Akun superadmin tidak dikenal menu ini, juga lewat URL langsung. */
+    protected function pastikanTampil(User $pengguna): void
+    {
+        abort_if($pengguna->isSuperadmin(), 404);
     }
 
     // Jumlah admin dihitung ulang tiap kali dipanggil, jadi hapus massal yang

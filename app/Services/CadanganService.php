@@ -72,6 +72,9 @@ class CadanganService
     public const TIDAK_DICADANGKAN = [
         'migrations', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs',
         'sessions', 'password_reset_tokens', 'sesi_siswa', 'siswa_api_token',
+        // Riwayat tarik soal memegang cookie login sementara ke aplikasi CBT
+        // lain; soal hasil tarikannya sendiri sudah tercadang di tabel soal.
+        'tarik_soal',
     ];
 
     /**

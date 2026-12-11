@@ -166,7 +166,11 @@ class TopikController extends Controller
             $t->tahun_ajaran,
             strip_tags((string) $t->elemen),
             strip_tags((string) $t->tujuan_pembelajaran),
-            $t->sumber === Topik::SUMBER_SINKRON ? 'Sinkron CP-TP-ATP' : 'Manual',
+            match ($t->sumber) {
+                Topik::SUMBER_SINKRON => 'Sinkron CP-TP-ATP',
+                Topik::SUMBER_TARIK => 'Tarik dari CBT lain',
+                default => 'Manual',
+            },
             $t->soal_count,
         ]));
 

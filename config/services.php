@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    // Tarik soal dari aplikasi CBT lain (menu Bank Soal > Tarik dari CBT Lain).
+    'tarik_soal' => [
+        // Izinkan alamat sumber di jaringan lokal/IP privat (mis. 192.168.x.x).
+        // Bawaannya mati supaya fitur ini tidak bisa dipakai menjangkau
+        // layanan internal peladen.
+        'izinkan_lokal' => (bool) env('TARIK_SOAL_IZINKAN_LOKAL', false),
+        // Jeda antar-permintaan ke sumber (milidetik), agar tidak membebani.
+        'jeda_ms' => (int) env('TARIK_SOAL_JEDA_MS', 300),
+    ],
+
 ];

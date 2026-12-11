@@ -19,6 +19,13 @@ class User extends Authenticatable
 
     public const ROLE_OPERATOR = 'operator';
 
+    /**
+     * Hak aksesnya sama dengan admin, tetapi akunnya tidak tampil di menu
+     * Pengguna sehingga tidak bisa diubah atau dihapus dari sana. Dibuat
+     * lewat perintah `php artisan pengguna:superadmin`.
+     */
+    public const ROLE_SUPERADMIN = 'superadmin';
+
     protected $fillable = [
         'name',
         'email',
@@ -44,7 +51,18 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_SUPERADMIN], true);
+    }
+
+    public function isSuperadmin(): bool
+    {
+        return $this->role === self::ROLE_SUPERADMIN;
+    }
+
+    /** Akun yang boleh tampil & dikelola di menu Pengguna. */
+    public function scopeTampil($query)
+    {
+        return $query->where('role', '!=', self::ROLE_SUPERADMIN);
     }
 
     public function getNamaAttribute(): string
